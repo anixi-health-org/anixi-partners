@@ -1,0 +1,59 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  html,
+  body,
+  #root {
+    @apply h-full;
+  }
+  body {
+    @apply m-0 bg-anixi-page font-sans text-anixi-ink antialiased;
+  }
+  :focus-visible {
+    @apply outline-none ring-2 ring-anixi-teal ring-offset-2 ring-offset-white;
+  }
+}
+
+@layer components {
+  .btn-primary {
+    @apply inline-flex items-center justify-center gap-2 rounded-[10px] bg-anixi-teal px-4 py-2 text-sm font-medium text-white transition hover:bg-anixi-teal-dark hover:shadow-md active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-60 disabled:hover:shadow-none;
+  }
+  .btn-secondary {
+    @apply inline-flex items-center justify-center gap-2 rounded-[10px] border border-anixi-line bg-white px-4 py-2 text-sm font-medium text-anixi-ink transition hover:border-anixi-teal/40 hover:text-anixi-teal hover:shadow-sm active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-60;
+  }
+  .btn-ghost {
+    @apply inline-flex items-center justify-center gap-2 rounded-[10px] px-3 py-2 text-sm font-medium text-anixi-ink transition hover:bg-anixi-slate hover:text-anixi-teal disabled:opacity-60;
+  }
+  .btn-danger {
+    @apply inline-flex items-center justify-center gap-2 rounded-[10px] border border-red-200 bg-white px-3 py-2 text-sm font-medium text-red-700 transition hover:bg-red-50 disabled:opacity-60;
+  }
+  .card {
+    @apply rounded-2xl border border-anixi-line bg-white p-5 shadow-card;
+  }
+  .label {
+    @apply mb-1 block text-sm font-medium text-anixi-ink;
+  }
+  .input {
+    @apply block w-full rounded-[10px] border border-anixi-line bg-white px-3 py-2 text-sm text-anixi-ink placeholder:text-anixi-muted/70 focus:border-anixi-teal focus:outline-none focus:ring-2 focus:ring-anixi-teal/30 disabled:bg-anixi-slate disabled:text-anixi-muted;
+  }
+  .help {
+    @apply mt-1 text-xs text-anixi-muted;
+  }
+  .table-head {
+    @apply px-4 py-2 text-left text-xs font-semibold uppercase tracking-wide text-anixi-muted;
+  }
+  .table-cell {
+    @apply px-4 py-3 align-top text-sm;
+  }
+}
+
+@media print {
+  .no-print {
+    display: none !important;
+  }
+  body {
+    background: white;
+  }
+}
