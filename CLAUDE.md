@@ -25,7 +25,7 @@ React 19, Vite 7, TypeScript (strict), Tailwind 3 (doctor portal palette), React
 - `npm test`, `npm run lint`, `npm run typecheck`, `npm run build` must all pass
 
 ## Build & run
-- `npm run dev` on `:3100`; API from `VITE_ANIXI_API_URL` (dev default `http://127.0.0.1:8020`)
+- `npm run dev` on `:3100`; API from `VITE_ANIXI_API_URL` (dev default `http://127.0.0.1:8000`)
 
 ## Conventions
 - Branch `dev`; conventional commits (`feat:`, `fix:`)

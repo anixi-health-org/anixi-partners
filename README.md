@@ -40,13 +40,13 @@ npm run dev                  # http://localhost:3100
 ```
 
 The API must allow CORS from `http://localhost:3100`. Locally the backend runs on
-`http://127.0.0.1:8020` (or `:8000` with `python manage.py runserver`; set the env var to match).
+`http://127.0.0.1:8000` (`python manage.py runserver`; set the env var if your API runs elsewhere).
 
 ### Environment
 
 | Variable | Default | Notes |
 |---|---|---|
-| `VITE_ANIXI_API_URL` | `http://127.0.0.1:8020` in development, empty in production builds | Base URL of the Django API, no trailing slash. Production builds must set it. |
+| `VITE_ANIXI_API_URL` | `http://127.0.0.1:8000` in development, empty in production builds | Base URL of the Django API, no trailing slash. Production builds must set it. |
 
 ## Scripts
 

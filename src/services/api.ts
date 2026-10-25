@@ -7,7 +7,7 @@
 export const ACCESS_KEY = 'anixi_partner_access';
 export const REFRESH_KEY = 'anixi_partner_refresh';
 export const CLIENT_ID = 'partner-web';
-const DEV_API = 'http://127.0.0.1:8020';
+const DEV_API = 'http://127.0.0.1:8000';
 
 export function apiBase(): string {
   const configured = (import.meta.env.VITE_ANIXI_API_URL || '').trim();
