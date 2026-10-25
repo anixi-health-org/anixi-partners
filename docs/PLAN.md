@@ -50,7 +50,7 @@ Roles: `owner`, `admin`, `analyst`, `care_manager` (insurance only). See the per
    what is covered (Ayah premium, teleconsults per year, pharmacy delivery, screenings), dates,
    enrolment mode (join code, eligibility list, or both), and for insurers whether care management is offered.
 2. Partner submits it. Anixi ops activates it once the contract covers it (benefits cost money).
-3. Active programmes get a join code and a deep link `anixi://benefits/join?code=XXXX`.
+3. Active programmes get a join code and a deep link `anixihealth://benefits/join?code=XXXX`.
 
 ### D. Eligibility
 Partner uploads a CSV (member number, email, phone, ID number, name, dependant code, employee number).
@@ -156,3 +156,24 @@ the API enforces it regardless.
 - Retention: enrolment and consent events kept for 5 years after programme end; outreach notes 5 years;
   eligibility rows deleted 90 days after the partner removes them.
 - Data stays in `af-south-1`. Exports carry the no-underwriting notice.
+
+## 8. Status (25 October 2026)
+
+Phase 1 is built on local branches, not yet pushed:
+
+| Repo | Branch | What |
+|---|---|---|
+| anixi-backend | `feat/insurance-corporate-partners` | `apps/sponsors` (models, APIs, consent, outcomes, care management, emails via Celery, legacy employer copy) |
+| anixi-partners | `dev` | This portal |
+| anixi-admin-panel | `feat/insurance-corporate-partners` | Ops review: applications, organisations, programme activation |
+| anixi-mobile-expo | `feat/insurance-corporate-partners` | Benefits area, consent sheet, join by code or link |
+| anixi-portal | `feat/insurance-corporate-partners` | Sponsored care card on the chart; `/employer` redirects here |
+| anixi-agents | `feat/insurance-corporate-partners` | `get-my-benefits` tool for Ayah |
+
+Before production:
+- Create the GitHub repo and hosting for this portal (`partners.anixihealth.com`), set `VITE_ANIXI_API_URL`.
+- Backend env: `PARTNERS_WEB_URL`, add the portal origin to `CORS_ALLOWED_ORIGINS`; a Celery worker must be running for partner emails.
+- Grant `managePartners` to the ops people who run partnerships (super admins have it).
+- Legal: DPA template with the no-underwriting clause; privacy notice section for sponsored programmes.
+- Ops review of any copied legacy employers (they start suspended).
+- Known limit: "joined" minus "active" can show how many people left even when "left" is hidden. It never says who.
