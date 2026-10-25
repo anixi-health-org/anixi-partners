@@ -28,5 +28,6 @@ React 19, Vite 7, TypeScript (strict), Tailwind 3 (doctor portal palette), React
 - `npm run dev` on `:3100`; API from `VITE_ANIXI_API_URL` (dev default `http://127.0.0.1:8000`)
 
 ## Conventions
-- Branch `dev`; conventional commits (`feat:`, `fix:`)
+- Branch `dev` for work; merge to `main` for production (Vercel production deploys from `main`)
+- Conventional commits (`feat:`, `fix:`)
 - Timezone `Africa/Johannesburg` for display
