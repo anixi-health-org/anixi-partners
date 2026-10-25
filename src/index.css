@@ -18,7 +18,7 @@
 
 @layer components {
   .btn-primary {
-    @apply inline-flex items-center justify-center gap-2 rounded-[10px] bg-anixi-teal px-4 py-2 text-sm font-medium text-white transition hover:bg-anixi-teal-dark hover:shadow-md active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-60 disabled:hover:shadow-none;
+    @apply inline-flex items-center justify-center gap-2 rounded-xl bg-anixi-green px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:opacity-90 active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-50;
   }
   .btn-secondary {
     @apply inline-flex items-center justify-center gap-2 rounded-[10px] border border-anixi-line bg-white px-4 py-2 text-sm font-medium text-anixi-ink transition hover:border-anixi-teal/40 hover:text-anixi-teal hover:shadow-sm active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-60;
@@ -36,10 +36,13 @@
     @apply mb-1 block text-sm font-medium text-anixi-ink;
   }
   .input {
-    @apply block w-full rounded-[10px] border border-anixi-line bg-white px-3 py-2 text-sm text-anixi-ink placeholder:text-anixi-muted/70 focus:border-anixi-teal focus:outline-none focus:ring-2 focus:ring-anixi-teal/30 disabled:bg-anixi-slate disabled:text-anixi-muted;
+    @apply block w-full rounded-xl border border-[#d9e0da] bg-white px-3.5 py-2.5 text-sm text-anixi-ink shadow-sm placeholder:text-[#9aa59f] focus:border-anixi-green focus:outline-none focus:ring-2 focus:ring-anixi-green/20 disabled:bg-anixi-slate disabled:text-anixi-muted;
   }
   .help {
     @apply mt-1 text-xs text-anixi-muted;
+  }
+  .form-sticky-actions {
+    @apply sticky bottom-0 z-10 -mx-4 mt-2 space-y-3 border-t border-anixi-line bg-[#f8fafc]/95 px-4 py-4 backdrop-blur-sm sm:-mx-0 sm:rounded-xl sm:border sm:bg-white/95 sm:shadow-card;
   }
   .table-head {
     @apply px-4 py-2 text-left text-xs font-semibold uppercase tracking-wide text-anixi-muted;

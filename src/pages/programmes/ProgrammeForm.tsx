@@ -42,7 +42,7 @@ export function ProgrammeForm({
   }
 
   return (
-    <form onSubmit={handleSubmit} className="space-y-6">
+    <form onSubmit={handleSubmit} className="space-y-6 pb-4">
       {locked ? (
         <Banner tone="info" title="This programme is live">
           Warriors agreed to these terms when they joined, so only the description and end date can change here. To
@@ -198,14 +198,16 @@ export function ProgrammeForm({
         </div>
       </section>
 
-      <FormError error={localError ?? error} />
-      <div className="flex flex-wrap justify-end gap-2">
-        <button type="button" className="btn-secondary" onClick={onCancel}>
-          Cancel
-        </button>
-        <button type="submit" className="btn-primary" disabled={busy}>
-          {busy ? 'Saving' : submitLabel}
-        </button>
+      <div className="form-sticky-actions">
+        <FormError error={localError ?? error} />
+        <div className="flex flex-wrap justify-end gap-2">
+          <button type="button" className="btn-secondary" onClick={onCancel}>
+            Cancel
+          </button>
+          <button type="submit" className="btn-primary" disabled={busy}>
+            {busy ? 'Saving' : submitLabel}
+          </button>
+        </div>
       </div>
     </form>
   );

@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useState, type ReactNode } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
 import { hasSession, onSignedOut } from '../services/api';
+import { rememberPartnerKind } from '../lib/partnerKind';
 import { fetchMe, login as apiLogin, logout as apiLogout, register as apiRegister, type RegisterInput } from '../services/auth';
 import type { User } from '../services/types';
 import { AuthContext, type AuthStatus, type SignOutReason } from './useAuth';
@@ -57,6 +58,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     async (input: RegisterInput) => {
       queryClient.clear();
       const me = await apiRegister(input);
+      rememberPartnerKind(input.kind);
       setSignOutReason(null);
       setUser(me);
       setStatus('signedIn');

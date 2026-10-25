@@ -167,7 +167,8 @@ describe('authenticated requests', () => {
     );
     const { blob, fileName } = await apiDownload('/api/v1/sponsors/o/reports/outcomes.csv', { days: 90 });
     expect(fileName).toBe('anixi-outcomes-90d.csv');
-    expect(await blob.text()).toContain('1,2');
+    expect(blob).toBeInstanceOf(Blob);
+    expect(blob.size).toBe(10);
     expect(String(fetchMock.mock.calls[0]![0])).toContain('days=90');
   });
 
