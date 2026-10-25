@@ -39,8 +39,11 @@ cp .env.example .env.local   # optional, see below
 npm run dev                  # http://localhost:3100
 ```
 
-The API must allow CORS from `http://localhost:3100`. Locally the backend runs on
-`http://127.0.0.1:8000` (`python manage.py runserver`; set the env var if your API runs elsewhere).
+The API must allow CORS from `http://localhost:3100` (and `http://127.0.0.1:3100`). Partner routes live
+in `apps/sponsors` on the backend branch `feat/insurance-corporate-partners`. Until that branch is merged,
+run that backend (for example a worktree on another port) and point `.env.local` at it, e.g.
+`VITE_ANIXI_API_URL=http://127.0.0.1:8020`. The default dev API URL is `http://127.0.0.1:8000` when
+`VITE_ANIXI_API_URL` is unset.
 
 ### Environment
 

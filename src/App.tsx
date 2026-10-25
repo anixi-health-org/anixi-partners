@@ -6,7 +6,8 @@ import { RequireAuth } from './auth/RequireAuth';
 import { OrgShell } from './components/OrgShell';
 import { RequirePermission } from './components/RequirePermission';
 import { LoginPage } from './pages/auth/LoginPage';
-import { SignupPage } from './pages/auth/SignupPage';
+import { SignupKindPage } from './pages/auth/SignupKindPage';
+import { SignupCreatePage } from './pages/auth/SignupCreatePage';
 import { InvitePage } from './pages/auth/InvitePage';
 import { LandingPage } from './pages/onboarding/LandingPage';
 import { ApplyPage } from './pages/onboarding/ApplyPage';
@@ -43,7 +44,8 @@ const router = createBrowserRouter([
     element: <Root />,
     children: [
       { path: '/login', element: <LoginPage /> },
-      { path: '/signup', element: <SignupPage /> },
+      { path: '/signup', element: <SignupKindPage /> },
+      { path: '/signup/create', element: <SignupCreatePage /> },
       { path: '/invite/:token', element: <InvitePage /> },
       { path: '/', element: guarded(<LandingPage />) },
       { path: '/apply', element: guarded(<ApplyPage />) },

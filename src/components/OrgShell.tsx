@@ -6,7 +6,8 @@ import { navFor } from '../lib/permissions';
 import { KIND_SHORT, ROLE_LABELS } from '../lib/labels';
 import { rememberOrg } from '../lib/routing';
 import { useAuth } from '../auth/useAuth';
-import { Brand } from './Brand';
+import { AnixiLogo } from './AnixiLogo';
+import { SignOutButton } from './auth/SignOutButton';
 import { EmptyState, ErrorState, FullPageSpinner } from './Feedback';
 import { OrgContext } from './OrgContext';
 import type { Organization } from '../services/types';
@@ -52,7 +53,7 @@ function Shell({ org, orgs }: { org: Organization; orgs: Organization[] }) {
   const close = () => setMenuOpen(false);
   return (
     <OrgContext.Provider value={org}>
-      <div className="min-h-full lg:flex">
+      <div className="flex min-h-full lg:min-h-dvh">
         <a
           href="#main"
           className="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-4 focus:z-50 focus:rounded focus:bg-white focus:px-3 focus:py-2"
@@ -60,7 +61,7 @@ function Shell({ org, orgs }: { org: Organization; orgs: Organization[] }) {
           Skip to content
         </a>
         <div className="no-print sticky top-0 z-30 flex items-center justify-between border-b border-anixi-line bg-white px-4 py-3 lg:hidden">
-          <Brand compact />
+          <AnixiLogo variant="header" subtitle="Partners" linkTo="/" showTagline />
           <button
             type="button"
             className="btn-secondary px-3"
@@ -76,7 +77,7 @@ function Shell({ org, orgs }: { org: Organization; orgs: Organization[] }) {
         ) : null}
         <aside
           id="org-sidebar"
-          className={`no-print fixed inset-y-0 left-0 z-40 w-72 max-w-[85vw] transform overflow-y-auto border-r border-anixi-line bg-white transition-transform lg:static lg:z-auto lg:w-64 lg:max-w-none lg:translate-x-0 ${
+          className={`no-print fixed inset-y-0 left-0 z-40 flex h-dvh max-h-dvh w-72 max-w-[85vw] transform flex-col overflow-hidden bg-anixi-green transition-transform lg:sticky lg:top-0 lg:z-auto lg:h-dvh lg:w-64 lg:max-w-none lg:translate-x-0 ${
             menuOpen ? 'translate-x-0' : '-translate-x-full'
           }`}
           onKeyDown={(event) => {
@@ -90,7 +91,7 @@ function Shell({ org, orgs }: { org: Organization; orgs: Organization[] }) {
           </div>
           <Sidebar org={org} orgs={orgs} onNavigate={close} />
         </aside>
-        <div className="min-w-0 flex-1">
+        <div className="min-w-0 flex-1 bg-[#f8fafc]">
           {org.status === 'suspended' ? (
             <div className="no-print border-b border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-900 sm:px-8" role="status">
               <strong>This organisation is suspended.</strong> Programmes, reports and member lists are paused.
@@ -108,20 +109,21 @@ function Shell({ org, orgs }: { org: Organization; orgs: Organization[] }) {
 
 function Sidebar({ org, orgs, onNavigate }: { org: Organization; orgs: Organization[]; onNavigate: () => void }) {
   const navigate = useNavigate();
-  const { user, signOut } = useAuth();
+  const { user } = useAuth();
   const items = navFor(org);
   return (
-    <div className="flex min-h-full flex-col p-4">
-      <Link to={`/o/${org.id}`} onClick={onNavigate} className="mb-5 hidden lg:block" aria-label="Overview">
-        <Brand />
+    <div className="flex min-h-0 flex-1 flex-col p-4">
+      <div className="shrink-0">
+      <Link to={`/o/${org.id}`} onClick={onNavigate} className="mb-5 hidden border-b border-white/10 pb-4 lg:block" aria-label="Overview">
+        <AnixiLogo variant="sidebar" subtitle="Partners" linkTo={null} />
       </Link>
-      <div className="rounded-xl bg-anixi-beige p-3">
-        <p className="truncate text-sm font-semibold text-anixi-green" title={org.name}>
+      <div className="rounded-xl border border-white/15 bg-white/10 p-3 backdrop-blur-sm">
+        <p className="truncate text-sm font-semibold text-white" title={org.name}>
           {org.name}
         </p>
         <div className="mt-1 flex flex-wrap items-center gap-2 text-xs">
-          <span className="rounded-full bg-white px-2 py-0.5 font-medium text-anixi-teal">{KIND_SHORT[org.kind]}</span>
-          <span className="text-anixi-muted">{ROLE_LABELS[org.myRole] ?? org.myRole}</span>
+          <span className="rounded-full bg-white/20 px-2 py-0.5 font-medium text-white">{KIND_SHORT[org.kind]}</span>
+          <span className="text-white/75">{ROLE_LABELS[org.myRole] ?? org.myRole}</span>
         </div>
         {orgs.length > 1 ? (
           <div className="mt-3">
@@ -130,7 +132,7 @@ function Sidebar({ org, orgs, onNavigate }: { org: Organization; orgs: Organizat
             </label>
             <select
               id="org-switcher"
-              className="input py-1.5 text-xs"
+              className="input py-1.5 text-xs text-anixi-ink"
               value={org.id}
               onChange={(event) => {
                 onNavigate();
@@ -146,7 +148,8 @@ function Sidebar({ org, orgs, onNavigate }: { org: Organization; orgs: Organizat
           </div>
         ) : null}
       </div>
-      <nav aria-label="Organisation" className="mt-5 flex-1">
+      </div>
+      <nav aria-label="Organisation" className="mt-5 min-h-0 flex-1 overflow-y-auto overscroll-contain pr-0.5">
         <ul className="space-y-1">
           {items.map((item) => (
             <li key={item.key}>
@@ -155,8 +158,10 @@ function Sidebar({ org, orgs, onNavigate }: { org: Organization; orgs: Organizat
                 end={item.path === ''}
                 onClick={onNavigate}
                 className={({ isActive }) =>
-                  `block rounded-lg px-3 py-2 text-sm font-medium transition ${
-                    isActive ? 'bg-anixi-mint text-anixi-teal' : 'text-anixi-ink hover:bg-anixi-slate hover:text-anixi-teal'
+                  `block rounded-[10px] px-3.5 py-2.5 text-[14px] font-medium transition ${
+                    isActive
+                      ? 'bg-white text-[#344256] shadow-sm'
+                      : 'text-white/90 hover:bg-white/15 hover:text-white'
                   }`
                 }
               >
@@ -166,19 +171,12 @@ function Sidebar({ org, orgs, onNavigate }: { org: Organization; orgs: Organizat
           ))}
         </ul>
       </nav>
-      <div className="mt-6 border-t border-anixi-line pt-4">
-        <p className="truncate text-sm font-medium text-anixi-ink">{user?.display_name || user?.email}</p>
-        {user?.display_name ? <p className="truncate text-xs text-anixi-muted">{user.email}</p> : null}
-        <button
-          type="button"
-          className="btn-ghost mt-2 w-full justify-start px-0"
-          onClick={async () => {
-            await signOut();
-            navigate('/login', { replace: true });
-          }}
-        >
-          Sign out
-        </button>
+      <div className="mt-4 shrink-0 border-t border-white/15 pt-4">
+        <p className="truncate text-sm font-medium text-white">{user?.display_name || user?.email}</p>
+        {user?.display_name ? <p className="truncate text-xs text-white/70">{user.email}</p> : null}
+        <SignOutButton
+          className="mt-3 w-full justify-center border-white/25 bg-white/10 text-white shadow-none hover:border-white/35 hover:bg-white/15 hover:text-white"
+        />
       </div>
     </div>
   );
