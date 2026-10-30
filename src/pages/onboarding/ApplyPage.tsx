@@ -74,7 +74,7 @@ function ApplyForm({ previous }: { previous: Application | null }) {
     step === 1 ? 'Organisation profile' : step === 2 ? 'Location & contact' : 'Programmes & submit';
   const stepSubtitle =
     step === 1
-      ? 'Legal entity, registration, and scale — matched to how you signed up.'
+      ? 'Legal entity, registration, and scale, matched to how you signed up.'
       : step === 2
         ? 'Where you operate and who we should reach about this application.'
         : 'Choose programme areas, add context, and send your application to our partnerships team.';
@@ -320,7 +320,7 @@ function PartnerTypeBanner({
     return (
       <fieldset>
         <legend className="label">Organisation type</legend>
-        <p className="help mb-3">Your previous application was rejected — you may choose a different partner type.</p>
+        <p className="help mb-3">Your previous application was rejected. You may choose a different partner type.</p>
         <div className="grid gap-3 sm:grid-cols-2">
           {(['insurer', 'employer'] as OrgKind[]).map((option) => (
             <label
@@ -378,14 +378,14 @@ function ReviewSummary({
     <div className="mt-8 rounded-xl border border-[#e1e7ef] bg-[#f8fafc] p-4 text-sm text-[#344256]">
       <p className="font-semibold text-[#344256]">Review</p>
       <dl className="mt-3 grid gap-2 sm:grid-cols-2">
-        <ReviewRow label="Organisation" value={form.organizationName || '—'} />
+        <ReviewRow label="Organisation" value={form.organizationName || 'Not provided'} />
         <ReviewRow label="Partner type" value={partnerKindLabel(kind)} />
         {kind === 'insurer' && form.medicalSchemeId ? (
           <ReviewRow label="Medical scheme" value={schemeName ?? form.medicalSchemeId} />
         ) : null}
         {kind === 'employer' && form.industry ? <ReviewRow label="Industry" value={form.industry} /> : null}
-        <ReviewRow label="Province" value={form.province || '—'} />
-        <ReviewRow label="Contact" value={form.contactEmail || '—'} />
+        <ReviewRow label="Province" value={form.province || 'Not provided'} />
+        <ReviewRow label="Contact" value={form.contactEmail || 'Not provided'} />
         {interestLabels.length ? (
           <div className="sm:col-span-2">
             <dt className="text-xs font-medium text-[#65758b]">Programmes</dt>
