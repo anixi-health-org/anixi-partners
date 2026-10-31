@@ -57,9 +57,36 @@ export interface Organization {
   contractStart: string | null;
   contractEnd: string | null;
   roles: MemberRole[];
+  plan?: Plan;
   createdAt: string | null;
   myRole: MemberRole;
   myPermissions: Permissions;
+}
+
+export type PlanFeature = 'clinicalOutcomes' | 'trendReporting';
+
+export interface CoverageBand {
+  code: string;
+  name: string;
+}
+
+/** What the organisation bought. Set by Anixi; `tier` null means a phase 1 partner with every feature. */
+export interface Plan {
+  tier: number | null;
+  tierName: string | null;
+  contractedEmployees: number | null;
+  band: CoverageBand | null;
+  eligibleCount: number;
+  eligibleBand: CoverageBand | null;
+  bandExceeded: boolean;
+  isPilot: boolean;
+  pilotEndsOn: string | null;
+  headcountCap: number | null;
+  serviceEndsOn: string | null;
+  daysLeft: number | null;
+  running: boolean;
+  features: Record<PlanFeature, boolean>;
+  programmeKinds: ProgrammeKind[];
 }
 
 export interface Application {
@@ -96,6 +123,7 @@ export interface ApplicationInput {
   medicalSchemeId?: string;
   industry?: string;
   coveredLives?: number | null;
+  country?: string;
   province?: string;
   city?: string;
   contactName?: string;
@@ -233,6 +261,8 @@ export interface OutcomesReport {
   clinical: Record<string, MetricCell> | null;
   care: Record<string, MetricCell> | null;
   trend: { month: string; active: MetricCell }[];
+  /** Report sections the organisation's plan does not include. */
+  notInPlan?: PlanFeature[];
 }
 
 export interface Overview {

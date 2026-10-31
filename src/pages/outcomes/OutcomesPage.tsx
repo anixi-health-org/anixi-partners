@@ -15,6 +15,7 @@ import { hiddenLabel, suppressionExplainer } from '../../lib/suppression';
 import { formatDateTime } from '../../lib/format';
 import { useOutcomesExport } from '../../lib/useOutcomesExport';
 import type { OutcomesReport } from '../../services/types';
+import { FEATURE_MIN_TIER, upgradeHint } from '../../lib/plan';
 
 const SECTIONS: OutcomeSection[] = ['enrolment', 'engagement', 'clinical', 'care'];
 
@@ -106,7 +107,11 @@ function Report({ report, fetching }: { report: OutcomesReport; fetching: boolea
               </div>
             ) : (
               <p className="mt-2 text-sm text-anixi-muted">
-                {nobody ? 'No Warriors are active in this selection yet.' : `${hiddenLabel(k)}.`}
+                {notInPlan(report, section)
+                  ? upgradeHint(FEATURE_MIN_TIER.clinicalOutcomes)
+                  : nobody
+                    ? 'No Warriors are active in this selection yet.'
+                    : `${hiddenLabel(k)}.`}
               </p>
             )}
           </section>
@@ -120,7 +125,13 @@ function Report({ report, fetching }: { report: OutcomesReport; fetching: boolea
           {report.trend.length ? (
             <TrendChart points={report.trend} minCohortSize={k} />
           ) : (
-            <p className="text-sm text-anixi-muted">{nobody ? 'No Warriors are active in this selection yet.' : `${hiddenLabel(k)}.`}</p>
+            <p className="text-sm text-anixi-muted">
+              {report.notInPlan?.includes('trendReporting')
+                ? upgradeHint(FEATURE_MIN_TIER.trendReporting)
+                : nobody
+                  ? 'No Warriors are active in this selection yet.'
+                  : `${hiddenLabel(k)}.`}
+            </p>
           )}
         </div>
       </section>
@@ -129,4 +140,8 @@ function Report({ report, fetching }: { report: OutcomesReport; fetching: boolea
       </p>
     </div>
   );
+}
+
+function notInPlan(report: OutcomesReport, section: OutcomeSection): boolean {
+  return (section === 'clinical' || section === 'care') && Boolean(report.notInPlan?.includes('clinicalOutcomes'));
 }

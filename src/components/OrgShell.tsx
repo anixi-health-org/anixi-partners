@@ -11,6 +11,7 @@ import { SignOutButton } from './auth/SignOutButton';
 import { EmptyState, ErrorState, FullPageSpinner } from './Feedback';
 import { OrgContext } from './OrgContext';
 import type { Organization } from '../services/types';
+import { planNotices } from '../lib/plan';
 
 export function OrgShell() {
   const { orgId = '' } = useParams();
@@ -98,6 +99,21 @@ function Shell({ org, orgs }: { org: Organization; orgs: Organization[] }) {
               Contact partners@anixihealth.com to restore access.
             </div>
           ) : null}
+          {org.status === 'active'
+            ? planNotices(org).map((notice) => (
+                <div
+                  key={notice.title}
+                  role="status"
+                  className={`no-print border-b px-4 py-3 text-sm sm:px-8 ${
+                    notice.tone === 'warning'
+                      ? 'border-amber-200 bg-amber-50 text-amber-900'
+                      : 'border-sky-200 bg-sky-50 text-sky-900'
+                  }`}
+                >
+                  <strong>{notice.title}.</strong> {notice.body}
+                </div>
+              ))
+            : null}
           <main id="main" className="mx-auto max-w-6xl px-4 py-6 sm:px-8 sm:py-8">
             <Outlet />
           </main>
