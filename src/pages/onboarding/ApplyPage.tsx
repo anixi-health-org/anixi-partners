@@ -6,7 +6,8 @@ import { FormError, LoadingBlock } from '../../components/Feedback';
 import { OnboardingPanel, PartnerOnboardingShell } from '../../components/onboarding/PartnerOnboardingShell';
 import { fetchMedicalSchemes, fetchMyApplication, submitApplication } from '../../services/applications';
 import type { Application, ApplicationInput, OrgKind } from '../../services/types';
-import { CONDITIONS, INDUSTRIES, PROVINCES } from '../../lib/labels';
+import { CONDITIONS, INDUSTRIES } from '../../lib/labels';
+import { COUNTRIES, countryName, regionsFor, registrationLabel } from '../../lib/country';
 import { partnerKindLabel, resolvePartnerKind } from '../../lib/partnerKind';
 
 export function ApplyPage() {
@@ -43,6 +44,7 @@ function ApplyForm({ previous }: { previous: Application | null }) {
     medicalSchemeId: previous?.medicalSchemeId ?? '',
     industry: previous?.industry ?? '',
     coveredLives: previous?.coveredLives != null ? String(previous.coveredLives) : '',
+    country: previous?.country ?? 'ZA',
     province: previous?.province ?? '',
     city: previous?.city ?? '',
     contactName: previous?.contactName ?? user?.display_name ?? '',
@@ -89,6 +91,7 @@ function ApplyForm({ previous }: { previous: Application | null }) {
       medicalSchemeId: kind === 'insurer' ? form.medicalSchemeId : undefined,
       industry: kind === 'employer' ? form.industry.trim() : undefined,
       coveredLives: lives !== null && Number.isFinite(lives) ? lives : null,
+      country: form.country,
       province: form.province,
       city: form.city.trim(),
       contactName: form.contactName.trim(),
@@ -127,6 +130,20 @@ function ApplyForm({ previous }: { previous: Application | null }) {
           <OnboardingPanel>
             <PartnerTypeBanner kind={kind} canChangeKind={canChangeKind} onChangeKind={setKind} />
             <section className="mt-6 grid gap-4 sm:grid-cols-2">
+              <Field id="country" label="Country" help="Where the organisation is registered.">
+                <select
+                  id="country"
+                  className="input"
+                  value={form.country}
+                  onChange={(event) => setForm((current) => ({ ...current, country: event.target.value, province: '' }))}
+                >
+                  {COUNTRIES.map((item) => (
+                    <option key={item.code} value={item.code}>
+                      {item.label}
+                    </option>
+                  ))}
+                </select>
+              </Field>
               <Field id="organizationName" label="Organisation name" required>
                 <input
                   id="organizationName"
@@ -141,11 +158,15 @@ function ApplyForm({ previous }: { previous: Application | null }) {
               </Field>
               <Field
                 id="registrationNumber"
-                label={isInsurer ? 'CMS or FSCA registration number' : 'CIPC registration number'}
+                label={registrationLabel(kind, form.country)}
                 help={
-                  isInsurer
-                    ? 'Medical schemes: your Council for Medical Schemes number.'
-                    : 'For example 2015/123456/07.'
+                  form.country === 'KE'
+                    ? isInsurer
+                      ? 'Your Insurance Regulatory Authority licence.'
+                      : 'From the Business Registration Service, for example PVT-ABC1234.'
+                    : isInsurer
+                      ? 'Medical schemes: your Council for Medical Schemes number.'
+                      : 'For example 2015/123456/07.'
                 }
               >
                 <input
@@ -215,10 +236,10 @@ function ApplyForm({ previous }: { previous: Application | null }) {
           <OnboardingPanel>
             <PartnerTypeBanner kind={kind} canChangeKind={false} />
             <section className="mt-6 grid gap-4 sm:grid-cols-2">
-              <Field id="province" label="Province">
+              <Field id="province" label={regionsFor(form.country).label}>
                 <select id="province" className="input" value={form.province} onChange={set('province')}>
-                  <option value="">Choose a province</option>
-                  {PROVINCES.map((item) => (
+                  <option value="">Choose a {regionsFor(form.country).label.toLowerCase()}</option>
+                  {regionsFor(form.country).options.map((item) => (
                     <option key={item} value={item}>
                       {item}
                     </option>
@@ -384,7 +405,8 @@ function ReviewSummary({
           <ReviewRow label="Medical scheme" value={schemeName ?? form.medicalSchemeId} />
         ) : null}
         {kind === 'employer' && form.industry ? <ReviewRow label="Industry" value={form.industry} /> : null}
-        <ReviewRow label="Province" value={form.province || 'Not provided'} />
+        <ReviewRow label="Country" value={countryName(form.country)} />
+        <ReviewRow label={regionsFor(form.country).label} value={form.province || 'Not provided'} />
         <ReviewRow label="Contact" value={form.contactEmail || 'Not provided'} />
         {interestLabels.length ? (
           <div className="sm:col-span-2">

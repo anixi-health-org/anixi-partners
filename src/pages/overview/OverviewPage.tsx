@@ -12,6 +12,7 @@ import { formatNumber, hiddenLabel, suppressionExplainer } from '../../lib/suppr
 import { nextSteps } from '../../lib/nextSteps';
 import { formatDateTime } from '../../lib/format';
 import type { OutcomesReport } from '../../services/types';
+import { FEATURE_MIN_TIER, upgradeHint } from '../../lib/plan';
 
 export function OverviewPage() {
   const org = useOrg();
@@ -102,7 +103,9 @@ export function OverviewPage() {
             </h2>
             <p className="mt-1 text-xs text-anixi-muted">Warriors active in a programme at the end of each month.</p>
             <div className="mt-4">
-              {overview.data.outcomes.trend.length ? (
+              {overview.data.outcomes.notInPlan?.includes('trendReporting') ? (
+                <p className="text-sm text-anixi-muted">{upgradeHint(FEATURE_MIN_TIER.trendReporting)}</p>
+              ) : overview.data.outcomes.trend.length ? (
                 <TrendChart points={overview.data.outcomes.trend} minCohortSize={overview.data.outcomes.minCohortSize} />
               ) : (
                 <p className="text-sm text-anixi-muted">
@@ -150,11 +153,18 @@ function HeadlineOutcomes({ report }: { report: OutcomesReport }) {
         <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-5">
           <MetricTile label="Active Warriors" cell={report.enrolment.active} format="count" minCohortSize={k} />
           <MetricTile label="Engaged in last 30 days" cell={report.engagement?.engagedLast30Days} format="count" minCohortSize={k} />
-          <MetricTile label="Medicine doses taken" cell={report.clinical?.medicationAdherenceRate} format="rate" minCohortSize={k} unit="doses" />
-          <MetricTile label="Blood pressure controlled" cell={report.clinical?.bloodPressureControlledRate} format="rate" minCohortSize={k} />
-          <MetricTile label="Glucose in range" cell={report.clinical?.glucoseInRangeRate} format="rate" minCohortSize={k} />
+          {report.notInPlan?.includes('clinicalOutcomes') ? null : (
+            <>
+              <MetricTile label="Medicine doses taken" cell={report.clinical?.medicationAdherenceRate} format="rate" minCohortSize={k} unit="doses" />
+              <MetricTile label="Blood pressure controlled" cell={report.clinical?.bloodPressureControlledRate} format="rate" minCohortSize={k} />
+              <MetricTile label="Glucose in range" cell={report.clinical?.glucoseInRangeRate} format="rate" minCohortSize={k} />
+            </>
+          )}
         </div>
       )}
+      {!noneYet && report.notInPlan?.includes('clinicalOutcomes') ? (
+        <p className="mt-2 text-xs text-anixi-muted">Health outcomes: {upgradeHint(FEATURE_MIN_TIER.clinicalOutcomes)}</p>
+      ) : null}
     </section>
   );
 }
