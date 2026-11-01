@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { featureAllowed, kindAllowed, planLabel, planNotices } from './plan';
+import { FEATURE_MIN_TIER, featureAllowed, kindAllowed, planLabel, planNotices, upgradeHint } from './plan';
 import type { Plan } from '../services/types';
 
 function plan(overrides: Partial<Plan> = {}): Plan {
@@ -17,7 +17,7 @@ function plan(overrides: Partial<Plan> = {}): Plan {
     serviceEndsOn: null,
     daysLeft: null,
     running: true,
-    features: { clinicalOutcomes: true, trendReporting: false },
+    features: { clinicalOutcomes: true, trendReporting: false, screeningDays: true, preventionReporting: true },
     programmeKinds: ['chronic_care', 'wellness', 'screening'],
     ...overrides,
   };
@@ -32,10 +32,20 @@ describe('plan gating', () => {
   });
 
   it('leaves phase 1 partners without a plan unrestricted', () => {
-    const org = { plan: plan({ tier: null, tierName: null, programmeKinds: ['chronic_care', 'wellness', 'mental_wellbeing', 'screening'], features: { clinicalOutcomes: true, trendReporting: true } }) };
+    const org = { plan: plan({ tier: null, tierName: null, programmeKinds: ['chronic_care', 'wellness', 'mental_wellbeing', 'screening'], features: { clinicalOutcomes: true, trendReporting: true, screeningDays: true, preventionReporting: true } }) };
     expect(kindAllowed(org, 'mental_wellbeing')).toBe(true);
     expect(planLabel(org)).toBeNull();
     expect(kindAllowed({ plan: undefined }, 'wellness')).toBe(true);
+  });
+
+  it('gates screening days and prevention reporting from Tier 2', () => {
+    const tier1 = { plan: plan({ tier: 1, features: { clinicalOutcomes: false, trendReporting: false, screeningDays: false, preventionReporting: false } }) };
+    expect(featureAllowed(tier1, 'screeningDays')).toBe(false);
+    expect(featureAllowed(tier1, 'preventionReporting')).toBe(false);
+    expect(featureAllowed({ plan: plan() }, 'screeningDays')).toBe(true);
+    expect(upgradeHint(FEATURE_MIN_TIER.screeningDays)).toBe(
+      'Included from Tier 2 (Preventive and Connected Care). Ask Anixi to upgrade your plan.',
+    );
   });
 
   it('labels pilots', () => {

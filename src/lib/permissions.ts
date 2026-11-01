@@ -3,6 +3,7 @@ import type { MemberRole, Organization, PermissionKey } from '../services/types'
 export type NavKey =
   | 'overview'
   | 'programmes'
+  | 'screenings'
   | 'eligibility'
   | 'outcomes'
   | 'care'
@@ -24,6 +25,7 @@ export interface NavItem {
 export const NAV_ITEMS: readonly NavItem[] = [
   { key: 'overview', label: 'Overview', path: '', permission: 'viewOutcomes' },
   { key: 'programmes', label: 'Programmes', path: 'programmes', permission: null },
+  { key: 'screenings', label: 'Screening days', path: 'screenings', permission: 'viewOutcomes' },
   { key: 'eligibility', label: 'Eligibility', path: 'eligibility', permission: 'manageEligibility' },
   { key: 'outcomes', label: 'Outcomes', path: 'outcomes', permission: 'viewOutcomes' },
   { key: 'care', label: 'Care management', path: 'care', permission: 'careManagement', insurerOnly: true },

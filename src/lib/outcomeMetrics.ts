@@ -1,6 +1,7 @@
 import type { BaseUnit, MetricFormat } from './suppression';
+import type { OutcomesReport, PlanFeature } from '../services/types';
 
-export type OutcomeSection = 'enrolment' | 'engagement' | 'clinical' | 'care';
+export type OutcomeSection = 'enrolment' | 'engagement' | 'clinical' | 'care' | 'prevention';
 
 export interface MetricDefinition {
   key: string;
@@ -16,7 +17,21 @@ export const SECTION_TITLES: Record<OutcomeSection, string> = {
   engagement: 'Engagement',
   clinical: 'Clinical',
   care: 'Care',
+  prevention: 'Prevention',
 };
+
+/** The plan feature each gated section needs. Mirrors SECTION_FEATURE in apps/sponsors/services/outcomes.py. */
+export const SECTION_FEATURE: Partial<Record<OutcomeSection, PlanFeature>> = {
+  clinical: 'clinicalOutcomes',
+  care: 'clinicalOutcomes',
+  prevention: 'preventionReporting',
+};
+
+/** True when the section is empty because the plan excludes it (not because the group is too small). */
+export function sectionNotInPlan(report: Pick<OutcomesReport, 'notInPlan'>, section: OutcomeSection): boolean {
+  const feature = SECTION_FEATURE[section];
+  return Boolean(feature && report.notInPlan?.includes(feature));
+}
 
 export const METRICS: Record<OutcomeSection, MetricDefinition[]> = {
   enrolment: [
@@ -44,6 +59,19 @@ export const METRICS: Record<OutcomeSection, MetricDefinition[]> = {
     { key: 'visitsCompleted', label: 'Visits completed', format: 'count' },
     { key: 'peopleSeen', label: 'People seen by a doctor', format: 'count' },
     { key: 'noShowRate', label: 'Missed visits', format: 'rate', unit: 'visits' },
+  ],
+  prevention: [
+    { key: 'healthCheckCompletedRate', label: 'Took the health check', format: 'rate', help: 'In the last 12 months.' },
+    { key: 'diabetesRiskRaisedRate', label: 'Raised diabetes risk', format: 'rate', help: 'Among people who took the health check.' },
+    { key: 'smokerRate', label: 'Smokers', format: 'rate', help: 'Among people who took the health check.' },
+    { key: 'inactiveRate', label: 'Inactive', format: 'rate', help: 'Among people who took the health check.' },
+    { key: 'obesityRate', label: 'Obesity', format: 'rate', help: 'Among people who took the health check.' },
+    { key: 'screeningInvited', label: 'Invited to screening', format: 'count' },
+    { key: 'screeningAttendedRate', label: 'Attended screening', format: 'rate', help: 'Among people invited.' },
+    { key: 'screeningFollowUpRate', label: 'Needed follow-up', format: 'rate', help: 'Among people screened, a reading a clinician should follow up.' },
+    { key: 'peopleReferred', label: 'People referred', format: 'count' },
+    { key: 'referralCompletionRate', label: 'Referrals completed', format: 'rate', unit: 'referrals', help: 'Among referrals that are due.' },
+    { key: 'bloodPressureCheckedInYearRate', label: 'Blood pressure checked this year', format: 'rate', help: 'At least one reading in the last 12 months.' },
   ],
 };
 

@@ -13,6 +13,8 @@ import { nextSteps } from '../../lib/nextSteps';
 import { formatDateTime } from '../../lib/format';
 import type { OutcomesReport } from '../../services/types';
 import { FEATURE_MIN_TIER, upgradeHint } from '../../lib/plan';
+import { metricsFor, sectionNotInPlan } from '../../lib/outcomeMetrics';
+import { NoUnderwritingNotice } from '../../components/Notices';
 
 export function OverviewPage() {
   const org = useOrg();
@@ -97,6 +99,8 @@ export function OverviewPage() {
 
           <HeadlineOutcomes report={overview.data.outcomes} />
 
+          <PreventionOutcomes report={overview.data.outcomes} />
+
           <section aria-labelledby="trend-heading" className="card">
             <h2 id="trend-heading" className="text-base font-semibold text-anixi-green">
               Enrolment over 6 months
@@ -165,6 +169,52 @@ function HeadlineOutcomes({ report }: { report: OutcomesReport }) {
       {!noneYet && report.notInPlan?.includes('clinicalOutcomes') ? (
         <p className="mt-2 text-xs text-anixi-muted">Health outcomes: {upgradeHint(FEATURE_MIN_TIER.clinicalOutcomes)}</p>
       ) : null}
+    </section>
+  );
+}
+
+function PreventionOutcomes({ report }: { report: OutcomesReport }) {
+  const k = report.minCohortSize;
+  const block = report.prevention ?? null;
+  const noneYet = report.cohortSuppressed && report.enrolment.active?.value === 0;
+  return (
+    <section aria-labelledby="prevention-heading" className="space-y-3">
+      <div>
+        <h2 id="prevention-heading" className="text-base font-semibold text-anixi-green">
+          Prevention
+        </h2>
+        <p className="mt-1 text-xs text-anixi-muted">
+          Health checks, screening days and referrals across the group. Never about any one person.
+        </p>
+      </div>
+      {sectionNotInPlan(report, 'prevention') ? (
+        <p className="text-sm text-anixi-muted">{upgradeHint(FEATURE_MIN_TIER.preventionReporting)}</p>
+      ) : noneYet ? (
+        <p className="rounded-xl border border-dashed border-anixi-line bg-white/70 p-4 text-sm text-anixi-muted">
+          No Warriors are active in your programmes yet.
+        </p>
+      ) : block ? (
+        <>
+          <NoUnderwritingNotice />
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
+            {metricsFor('prevention', Object.keys(block)).map((metric) => (
+              <MetricTile
+                key={metric.key}
+                label={metric.label}
+                cell={block[metric.key]}
+                format={metric.format}
+                minCohortSize={k}
+                help={metric.help}
+                unit={metric.unit}
+              />
+            ))}
+          </div>
+        </>
+      ) : (
+        <p className="text-sm text-anixi-muted">
+          {hiddenLabel(k)}. {suppressionExplainer(k)}
+        </p>
+      )}
     </section>
   );
 }
