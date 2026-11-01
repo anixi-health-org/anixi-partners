@@ -13,6 +13,8 @@ export const KIND_MIN_TIER: Record<ProgrammeKind, number> = {
 export const FEATURE_MIN_TIER: Record<PlanFeature, number> = {
   clinicalOutcomes: 2,
   trendReporting: 3,
+  screeningDays: 2,
+  preventionReporting: 2,
 };
 
 export const TIER_NAMES: Record<number, string> = {

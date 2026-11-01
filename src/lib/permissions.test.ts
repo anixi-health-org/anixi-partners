@@ -20,7 +20,7 @@ describe('navFor', () => {
   it('gives an insurer owner everything', () => {
     const all = Object.fromEntries(Object.keys(none).map((key) => [key, true])) as Permissions;
     expect(keys('insurer', all)).toEqual([
-      'overview', 'programmes', 'eligibility', 'outcomes', 'care', 'team', 'reports', 'audit', 'settings',
+      'overview', 'programmes', 'screenings', 'eligibility', 'outcomes', 'care', 'team', 'reports', 'audit', 'settings',
     ]);
   });
 
@@ -30,7 +30,7 @@ describe('navFor', () => {
 
   it('shows an analyst outcomes and reports but not eligibility or audit', () => {
     const nav = keys('insurer', { viewOutcomes: true, exportReports: true });
-    expect(nav).toEqual(['overview', 'programmes', 'outcomes', 'team', 'reports', 'settings']);
+    expect(nav).toEqual(['overview', 'programmes', 'screenings', 'outcomes', 'team', 'reports', 'settings']);
   });
 
   it('shows a care manager care management but no exports', () => {

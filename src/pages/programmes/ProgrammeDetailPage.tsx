@@ -12,6 +12,8 @@ import { ENROLMENT_MODE_LABELS, PROGRAMME_KIND_LABELS, conditionLabel } from '..
 import { benefitLines } from '../../lib/programmeForm';
 import { formatDate } from '../../lib/format';
 import type { Organization, Programme } from '../../services/types';
+import { ScreeningDays } from '../screenings/ScreeningDays';
+import { NoUnderwritingNotice } from '../../components/Notices';
 
 export function ProgrammeDetailPage() {
   const org = useOrg();
@@ -107,6 +109,21 @@ export function ProgrammeDetailPage() {
           )}
         </section>
       </div>
+
+      {can(org, 'viewOutcomes') ? (
+        <section className="no-print mt-6" aria-labelledby="screenings-heading">
+          <h2 id="screenings-heading" className="text-base font-semibold text-anixi-green">
+            Screening days
+          </h2>
+          <p className="mb-3 mt-1 text-sm text-anixi-muted">
+            Health screening with a clinic for Warriors in this programme. You see totals only, never who took part.
+          </p>
+          <div className="space-y-4">
+            <NoUnderwritingNotice />
+            <ScreeningDays programmes={[p]} programmeId={p.id} fixedProgrammeId={p.id} />
+          </div>
+        </section>
+      ) : null}
     </div>
   );
 }

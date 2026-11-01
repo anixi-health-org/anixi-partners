@@ -17,6 +17,7 @@ import { OverviewPage } from './pages/overview/OverviewPage';
 import { ProgrammesPage } from './pages/programmes/ProgrammesPage';
 import { ProgrammeDetailPage } from './pages/programmes/ProgrammeDetailPage';
 import { ProgrammeEditorPage } from './pages/programmes/ProgrammeEditorPage';
+import { ScreeningsPage } from './pages/screenings/ScreeningsPage';
 import { EligibilityPage } from './pages/eligibility/EligibilityPage';
 import { OutcomesPage } from './pages/outcomes/OutcomesPage';
 import { CareListPage } from './pages/care/CareListPage';
@@ -60,6 +61,7 @@ const router = createBrowserRouter([
           { path: 'programmes/new', element: <ProgrammeEditorPage /> },
           { path: 'programmes/:programmeId', element: <ProgrammeDetailPage /> },
           { path: 'programmes/:programmeId/edit', element: <ProgrammeEditorPage /> },
+          { path: 'screenings', element: <RequirePermission page="screenings"><ScreeningsPage /></RequirePermission> },
           { path: 'eligibility', element: <RequirePermission page="eligibility"><EligibilityPage /></RequirePermission> },
           { path: 'outcomes', element: <RequirePermission page="outcomes"><OutcomesPage /></RequirePermission> },
           { path: 'care', element: <RequirePermission page="care"><CareListPage /></RequirePermission> },
