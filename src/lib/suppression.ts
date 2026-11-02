@@ -30,12 +30,13 @@ export function formatNumber(value: number): string {
  * Renders one outcome cell. A suppressed cell (or a missing section) is never shown as 0:
  * it reads "Hidden (fewer than N people)" with a tooltip that explains the rule.
  */
-export type BaseUnit = 'people' | 'doses' | 'visits';
+export type BaseUnit = 'people' | 'doses' | 'visits' | 'referrals';
 
 const UNIT_WORDS: Record<BaseUnit, [string, string]> = {
   people: ['person', 'people'],
   doses: ['dose', 'doses'],
   visits: ['visit', 'visits'],
+  referrals: ['referral', 'referrals'],
 };
 
 export function formatMetric(

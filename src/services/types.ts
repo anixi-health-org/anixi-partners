@@ -57,9 +57,36 @@ export interface Organization {
   contractStart: string | null;
   contractEnd: string | null;
   roles: MemberRole[];
+  plan?: Plan;
   createdAt: string | null;
   myRole: MemberRole;
   myPermissions: Permissions;
+}
+
+export type PlanFeature = 'clinicalOutcomes' | 'trendReporting' | 'screeningDays' | 'preventionReporting';
+
+export interface CoverageBand {
+  code: string;
+  name: string;
+}
+
+/** What the organisation bought. Set by Anixi; `tier` null means a phase 1 partner with every feature. */
+export interface Plan {
+  tier: number | null;
+  tierName: string | null;
+  contractedEmployees: number | null;
+  band: CoverageBand | null;
+  eligibleCount: number;
+  eligibleBand: CoverageBand | null;
+  bandExceeded: boolean;
+  isPilot: boolean;
+  pilotEndsOn: string | null;
+  headcountCap: number | null;
+  serviceEndsOn: string | null;
+  daysLeft: number | null;
+  running: boolean;
+  features: Record<PlanFeature, boolean>;
+  programmeKinds: ProgrammeKind[];
 }
 
 export interface Application {
@@ -96,6 +123,7 @@ export interface ApplicationInput {
   medicalSchemeId?: string;
   industry?: string;
   coveredLives?: number | null;
+  country?: string;
   province?: string;
   city?: string;
   contactName?: string;
@@ -232,7 +260,11 @@ export interface OutcomesReport {
   engagement: Record<string, MetricCell> | null;
   clinical: Record<string, MetricCell> | null;
   care: Record<string, MetricCell> | null;
+  /** Health-check risk, screening, referral and care-gap totals (Tier 2). Null when the plan excludes it. */
+  prevention?: Record<string, MetricCell> | null;
   trend: { month: string; active: MetricCell }[];
+  /** Report sections the organisation's plan does not include. */
+  notInPlan?: PlanFeature[];
 }
 
 export interface Overview {
@@ -296,4 +328,58 @@ export interface AuditEntry {
   resourceType: string;
   resourceId: string;
   createdAt: string;
+}
+
+// ── Screening days (apps/prevention) ─────────────────────────────────────────
+
+export type ScreeningTest = 'bloodPressure' | 'glucose' | 'cholesterol' | 'bmi';
+export type ScreeningStatus = 'draft' | 'published' | 'cancelled';
+
+/** What a sponsor sees about a screening day: totals only, each suppressed under the minimum group size. */
+export interface ScreeningTotals {
+  invited: MetricCell;
+  accepted: MetricCell;
+  attended: MetricCell;
+  attendedRate: MetricCell;
+  followUpNeededRate: MetricCell;
+}
+
+export interface ScreeningEvent {
+  id: string;
+  programmeId: string;
+  organizationName: string;
+  name: string;
+  tests: ScreeningTest[];
+  testLabels: string[];
+  startsAt: string;
+  endsAt: string | null;
+  location: string;
+  practiceId: string | null;
+  practiceName: string | null;
+  capacity: number | null;
+  status: ScreeningStatus;
+  publishedAt: string | null;
+  totals: ScreeningTotals;
+}
+
+/** POST body; PATCH takes the same fields, minus tests and clinic once published. */
+export interface ScreeningInput {
+  programmeId?: string;
+  name?: string;
+  location?: string;
+  tests?: ScreeningTest[];
+  startsAt?: string;
+  endsAt?: string | null;
+  capacity?: number | null;
+  practiceId?: string | null;
+}
+
+/** One row of the public clinic directory (GET /api/v1/practices/public/). */
+export interface PublicClinic {
+  id: string;
+  name: string;
+  slug: string;
+  city: string;
+  province: string;
+  bhfPracticeNumber: string;
 }

@@ -1,5 +1,6 @@
 import { useState, type FormEvent } from 'react';
-import type { Organization, Programme } from '../../services/types';
+import type { Organization, Programme, ProgrammeKind } from '../../services/types';
+import { KIND_MIN_TIER, kindAllowed, upgradeHint } from '../../lib/plan';
 import { CONDITIONS, ENROLMENT_MODE_LABELS, PROGRAMME_KIND_LABELS } from '../../lib/labels';
 import {
   emptyProgrammeForm,
@@ -26,7 +27,7 @@ export function ProgrammeForm({
   onSubmit: (form: ProgrammeFormState) => void;
   onCancel: () => void;
 }) {
-  const [form, setForm] = useState<ProgrammeFormState>(() => (programme ? programmeToForm(programme) : emptyProgrammeForm()));
+  const [form, setForm] = useState<ProgrammeFormState>(() => (programme ? programmeToForm(programme) : formForPlan(org)));
   const [localError, setLocalError] = useState<string | null>(null);
   const locked = programme?.status === 'active';
   const isInsurer = org.kind === 'insurer';
@@ -67,12 +68,15 @@ export function ProgrammeForm({
               Type
             </label>
             <select id="kind" className="input" disabled={locked} value={form.kind} onChange={(e) => update('kind', e.target.value as ProgrammeFormState['kind'])}>
-              {Object.entries(PROGRAMME_KIND_LABELS).map(([value, label]) => (
-                <option key={value} value={value}>
-                  {label}
+              {(Object.entries(PROGRAMME_KIND_LABELS) as [ProgrammeKind, string][]).map(([value, label]) => (
+                <option key={value} value={value} disabled={!kindAllowed(org, value) && value !== form.kind}>
+                  {kindAllowed(org, value) ? label : `${label} (Tier ${KIND_MIN_TIER[value]})`}
                 </option>
               ))}
             </select>
+            {!kindAllowed(org, form.kind) ? (
+              <p className="mt-1 text-xs text-amber-800">{upgradeHint(KIND_MIN_TIER[form.kind])}</p>
+            ) : null}
           </div>
         </div>
         <div>
@@ -222,4 +226,12 @@ function NumberField({ id, label, value, onChange }: { id: string; label: string
       <input id={id} type="number" min={0} max={365} step={1} inputMode="numeric" className="input" value={value} onChange={(e) => onChange(e.target.value)} />
     </div>
   );
+}
+
+/** A new programme starts on a type the plan includes. */
+function formForPlan(org: Organization): ProgrammeFormState {
+  const form = emptyProgrammeForm();
+  if (kindAllowed(org, form.kind)) return form;
+  const first = org.plan?.programmeKinds[0];
+  return first ? { ...form, kind: first } : form;
 }

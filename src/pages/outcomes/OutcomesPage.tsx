@@ -10,13 +10,14 @@ import { OutcomesFilters } from '../../components/OutcomesFilters';
 import { fetchOutcomes } from '../../services/outcomes';
 import { fetchProgrammes } from '../../services/programmes';
 import { can } from '../../lib/permissions';
-import { SECTION_TITLES, metricsFor, type OutcomeSection } from '../../lib/outcomeMetrics';
+import { SECTION_FEATURE, SECTION_TITLES, metricsFor, sectionNotInPlan, type OutcomeSection } from '../../lib/outcomeMetrics';
 import { hiddenLabel, suppressionExplainer } from '../../lib/suppression';
 import { formatDateTime } from '../../lib/format';
 import { useOutcomesExport } from '../../lib/useOutcomesExport';
 import type { OutcomesReport } from '../../services/types';
+import { FEATURE_MIN_TIER, upgradeHint } from '../../lib/plan';
 
-const SECTIONS: OutcomeSection[] = ['enrolment', 'engagement', 'clinical', 'care'];
+const SECTIONS: OutcomeSection[] = ['enrolment', 'engagement', 'clinical', 'care', 'prevention'];
 
 export function OutcomesPage() {
   const org = useOrg();
@@ -84,12 +85,18 @@ function Report({ report, fetching }: { report: OutcomesReport; fetching: boolea
         </Banner>
       ) : null}
       {SECTIONS.map((section) => {
-        const block = report[section];
+        const block = report[section] ?? null;
+        const feature = SECTION_FEATURE[section];
         return (
           <section key={section} aria-labelledby={`section-${section}`} className="card">
             <h2 id={`section-${section}`} className="text-base font-semibold text-anixi-green">
               {SECTION_TITLES[section]}
             </h2>
+            {section === 'prevention' ? (
+              <p className="mt-1 text-xs text-anixi-muted">
+                Health checks, screening days and referrals across the group. Never about any one person.
+              </p>
+            ) : null}
             {block ? (
               <div className="mt-3 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
                 {metricsFor(section, Object.keys(block)).map((metric) => (
@@ -106,7 +113,11 @@ function Report({ report, fetching }: { report: OutcomesReport; fetching: boolea
               </div>
             ) : (
               <p className="mt-2 text-sm text-anixi-muted">
-                {nobody ? 'No Warriors are active in this selection yet.' : `${hiddenLabel(k)}.`}
+                {feature && sectionNotInPlan(report, section)
+                  ? upgradeHint(FEATURE_MIN_TIER[feature])
+                  : nobody
+                    ? 'No Warriors are active in this selection yet.'
+                    : `${hiddenLabel(k)}.`}
               </p>
             )}
           </section>
@@ -120,7 +131,13 @@ function Report({ report, fetching }: { report: OutcomesReport; fetching: boolea
           {report.trend.length ? (
             <TrendChart points={report.trend} minCohortSize={k} />
           ) : (
-            <p className="text-sm text-anixi-muted">{nobody ? 'No Warriors are active in this selection yet.' : `${hiddenLabel(k)}.`}</p>
+            <p className="text-sm text-anixi-muted">
+              {report.notInPlan?.includes('trendReporting')
+                ? upgradeHint(FEATURE_MIN_TIER.trendReporting)
+                : nobody
+                  ? 'No Warriors are active in this selection yet.'
+                  : `${hiddenLabel(k)}.`}
+            </p>
           )}
         </div>
       </section>
