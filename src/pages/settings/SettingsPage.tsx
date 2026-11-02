@@ -5,7 +5,10 @@ import { PageHeader } from '../../components/PageHeader';
 import { Banner, FormError } from '../../components/Feedback';
 import { updateOrganization, type OrganizationProfileInput } from '../../services/organizations';
 import { can } from '../../lib/permissions';
-import { INDUSTRIES, KIND_LABELS, ORG_STATUS_LABELS, PROVINCES, ROLE_LABELS } from '../../lib/labels';
+import { INDUSTRIES, KIND_LABELS, ORG_STATUS_LABELS, ROLE_LABELS } from '../../lib/labels';
+import { countryName, regionsFor } from '../../lib/country';
+import { planLabel } from '../../lib/plan';
+import { formatNumber } from '../../lib/suppression';
 import { formatDate } from '../../lib/format';
 import type { Organization } from '../../services/types';
 
@@ -19,7 +22,10 @@ export function SettingsPage() {
         <div className="lg:col-span-2">
           <ProfileForm key={`${org.id}-${org.name}-${org.website}`} org={org} canEdit={canEdit} />
         </div>
-        <Agreement org={org} />
+        <div className="space-y-6">
+          <PlanCard org={org} />
+          <Agreement org={org} />
+        </div>
       </div>
     </div>
   );
@@ -86,10 +92,10 @@ function ProfileForm({ org, canEdit }: { org: Organization; canEdit: boolean }) 
         <Field id="org-website" label="Website">
           <input id="org-website" type="url" className="input" value={form.website} onChange={set('website')} />
         </Field>
-        <Field id="org-province" label="Province">
+        <Field id="org-province" label={regionsFor(org.country).label}>
           <select id="org-province" className="input" value={form.province} onChange={set('province')}>
             <option value="">Not set</option>
-            {PROVINCES.map((item) => (
+            {regionsFor(org.country).options.map((item) => (
               <option key={item} value={item}>
                 {item}
               </option>
@@ -125,6 +131,7 @@ function Agreement({ org }: { org: Organization }) {
       <dl className="mt-3 space-y-3 text-sm">
         <Row label="Status" value={ORG_STATUS_LABELS[org.status] ?? org.status} />
         <Row label="Partner type" value={KIND_LABELS[org.kind]} />
+        <Row label="Country" value={countryName(org.country)} />
         {org.kind === 'insurer' ? <Row label="Medical scheme" value={org.medicalSchemeName ?? 'Not linked'} /> : null}
         <Row label="Registration number" value={org.registrationNumber ?? 'Not recorded'} />
         <Row label="Data processing agreement signed" value={formatDate(org.dpaSignedAt, 'Not recorded')} />
@@ -136,6 +143,44 @@ function Agreement({ org }: { org: Organization }) {
       <p className="mt-4 text-xs text-anixi-muted">
         Anixi hides any number describing fewer than {org.minCohortSize} people. These details are managed by Anixi.
         Contact partners@anixihealth.com to change them.
+      </p>
+    </section>
+  );
+}
+
+function PlanCard({ org }: { org: Organization }) {
+  const plan = org.plan;
+  const label = planLabel(org);
+  if (!plan || !label) return null;
+  return (
+    <section className="card" aria-labelledby="plan-heading">
+      <h2 id="plan-heading" className="text-base font-semibold text-anixi-green">
+        Your plan
+      </h2>
+      <dl className="mt-3 space-y-3 text-sm">
+        <Row label="Service tier" value={label} />
+        <Row
+          label="Coverage band"
+          value={plan.band ? `Band ${plan.band.code} ${plan.band.name}` : 'Not recorded'}
+        />
+        <Row
+          label="Contracted employees"
+          value={plan.contractedEmployees !== null ? formatNumber(plan.contractedEmployees) : 'Not recorded'}
+        />
+        <Row
+          label="Eligible employees on your lists"
+          value={
+            plan.headcountCap !== null
+              ? `${formatNumber(plan.eligibleCount)} of ${formatNumber(plan.headcountCap)}`
+              : formatNumber(plan.eligibleCount)
+          }
+        />
+        {plan.serviceEndsOn ? (
+          <Row label={plan.isPilot ? 'Pilot ends' : 'Service ends'} value={formatDate(plan.serviceEndsOn)} />
+        ) : null}
+      </dl>
+      <p className="mt-4 text-xs text-anixi-muted">
+        Your plan is set by Anixi. Contact partners@anixihealth.com to change it.
       </p>
     </section>
   );
