@@ -1,4 +1,4 @@
-import { useRef, useState, type DragEvent, type FormEvent } from 'react';
+import { useEffect, useRef, useState, type DragEvent, type FormEvent } from 'react';
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useOrg } from '../../components/OrgContext';
 import { PageHeader } from '../../components/PageHeader';
@@ -234,11 +234,20 @@ function RecordList({ programmes, programmeNames }: { programmes: Programme[]; p
   const remove = useMutation({
     mutationFn: (recordId: string) => removeEligibility(org.id, recordId),
     onSuccess: async () => {
-      await queryClient.invalidateQueries({ queryKey: ['eligibility', org.id] });
-      await queryClient.invalidateQueries({ queryKey: ['overview', org.id] });
+      await Promise.all([
+        queryClient.invalidateQueries({ queryKey: ['eligibility', org.id] }),
+        queryClient.invalidateQueries({ queryKey: ['overview', org.id] }),
+        queryClient.invalidateQueries({ queryKey: ['outcomes', org.id] }),
+      ]);
     },
   });
   const totalPages = list.data ? Math.max(1, Math.ceil(list.data.total / Math.max(1, list.data.pageSize))) : 1;
+  const total = list.data?.total ?? 0;
+
+  // Removing the last person on the last page leaves this page past the end: step back.
+  useEffect(() => {
+    if (list.data && !list.isPlaceholderData && page > totalPages) setPage(totalPages);
+  }, [list.data, list.isPlaceholderData, page, totalPages]);
 
   return (
     <section aria-labelledby="list-heading" className="card">
@@ -300,7 +309,7 @@ function RecordList({ programmes, programmeNames }: { programmes: Programme[]; p
       <FormError error={remove.error} />
       {list.isPending ? <LoadingBlock /> : null}
       {list.isError ? <ErrorState error={list.error} onRetry={() => list.refetch()} /> : null}
-      {list.data && list.data.rows.length === 0 ? (
+      {list.data && total === 0 ? (
         <div className="mt-4">
           <EmptyState title={q ? 'Nobody matches that search' : 'Your list is empty'}>
             {q ? 'Try a different name, email or number.' : 'Upload a CSV above to add people.'}
@@ -349,18 +358,20 @@ function RecordList({ programmes, programmeNames }: { programmes: Programme[]; p
               </tbody>
             </table>
           </div>
-          <nav aria-label="Pages" className="mt-4 flex items-center justify-between text-sm">
-            <button type="button" className="btn-secondary" disabled={page <= 1 || list.isFetching} onClick={() => setPage((n) => n - 1)}>
-              Previous
-            </button>
-            <span className="text-anixi-muted">
-              Page {list.data.page} of {totalPages}
-            </span>
-            <button type="button" className="btn-secondary" disabled={page >= totalPages || list.isFetching} onClick={() => setPage((n) => n + 1)}>
-              Next
-            </button>
-          </nav>
         </>
+      ) : null}
+      {list.data && total > 0 ? (
+        <nav aria-label="Pages" className="mt-4 flex items-center justify-between text-sm">
+          <button type="button" className="btn-secondary" disabled={page <= 1 || list.isFetching} onClick={() => setPage((n) => n - 1)}>
+            Previous
+          </button>
+          <span className="text-anixi-muted">
+            Page {Math.min(list.data.page, totalPages)} of {totalPages}
+          </span>
+          <button type="button" className="btn-secondary" disabled={page >= totalPages || list.isFetching} onClick={() => setPage((n) => n + 1)}>
+            Next
+          </button>
+        </nav>
       ) : null}
     </section>
   );
