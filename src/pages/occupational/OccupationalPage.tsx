@@ -7,12 +7,17 @@ import { MetricTile } from '../../components/Metric';
 import { can } from '../../lib/permissions';
 import {
   addSite,
+  fetchCaseSummary,
   fetchEmployees,
   fetchFitness,
   fetchFitnessSummary,
-  fetchIncidents,
+  fetchIncidentSummary,
   fetchSites,
   importEmployees,
+  searchClinics,
+  type ClinicOption,
+  type CountSummary,
+  type SiteLinkStatus,
 } from '../../services/occupational';
 
 const OUTCOME_LABELS: Record<string, string> = {
@@ -23,10 +28,36 @@ const OUTCOME_LABELS: Record<string, string> = {
   due: 'Due',
 };
 
+const LINK_LABELS: Record<SiteLinkStatus, string> = {
+  pending: 'Waiting for the clinic to accept',
+  accepted: 'Linked',
+  declined: 'Declined by the clinic',
+};
+
+function CountTiles({ summary, tiles }: { summary: CountSummary; tiles: ReadonlyArray<readonly [string, string]> }) {
+  return (
+    <div className="mb-2 grid grid-cols-2 gap-3 md:grid-cols-4">
+      {tiles.map(([key, label]) => {
+        const value = summary.counts[key] ?? null;
+        return (
+          <MetricTile
+            key={key}
+            label={label}
+            format="count"
+            minCohortSize={summary.minCohortSize}
+            cell={{ value, suppressed: value === null }}
+          />
+        );
+      })}
+    </div>
+  );
+}
+
 export function OccupationalPage() {
   const org = useOrg();
   const queryClient = useQueryClient();
-  const [practiceId, setPracticeId] = useState('');
+  const [clinicQuery, setClinicQuery] = useState('');
+  const [clinic, setClinic] = useState<ClinicOption | null>(null);
   const [siteName, setSiteName] = useState('');
   const [message, setMessage] = useState('');
   const canManage = can(org, 'manageOccupational');
@@ -50,8 +81,18 @@ export function OccupationalPage() {
   });
   const incidents = useQuery({
     queryKey: ['occ-incidents', org.id],
-    queryFn: () => fetchIncidents(org.id),
+    queryFn: () => fetchIncidentSummary(org.id),
     enabled: canSeeRegister,
+  });
+  const cases = useQuery({
+    queryKey: ['occ-cases', org.id],
+    queryFn: () => fetchCaseSummary(org.id),
+    enabled: canSeeRegister,
+  });
+  const clinicMatches = useQuery({
+    queryKey: ['occ-clinic-search', org.id, clinicQuery.trim()],
+    queryFn: () => searchClinics(org.id, clinicQuery.trim()),
+    enabled: canManage && !clinic && clinicQuery.trim().length >= 2,
   });
 
   const refresh = () => {
@@ -62,11 +103,16 @@ export function OccupationalPage() {
   };
 
   const siteMutation = useMutation({
-    mutationFn: () => addSite(org.id, practiceId.trim(), siteName.trim()),
-    onSuccess: () => {
-      setPracticeId('');
+    mutationFn: () => addSite(org.id, clinic?.id ?? '', siteName.trim()),
+    onSuccess: (site) => {
+      setClinic(null);
+      setClinicQuery('');
       setSiteName('');
-      setMessage('Clinic linked.');
+      setMessage(
+        site.linkStatus === 'accepted'
+          ? 'Site name updated.'
+          : `Request sent to ${site.practiceName}. The clinic sees your employees only after it accepts.`,
+      );
       refresh();
     },
   });
@@ -124,20 +170,64 @@ export function OccupationalPage() {
       {canManage ? (
         <section className="mb-8">
           <h2 className="mb-2 text-lg font-semibold">Clinics and employee master</h2>
+          <p className="mb-2 text-sm text-anixi-muted">
+            Find the clinic that runs your medicals. It must accept before it can see your employee master.
+          </p>
           <form
-            className="mb-3 flex flex-wrap gap-2"
+            className="mb-3 flex flex-wrap items-start gap-2"
             onSubmit={(event) => {
               event.preventDefault();
-              siteMutation.mutate();
+              if (clinic) siteMutation.mutate();
             }}
           >
-            <input className="input" placeholder="Clinic id" value={practiceId} onChange={(event) => setPracticeId(event.target.value)} />
-            <input className="input" placeholder="Site name" value={siteName} onChange={(event) => setSiteName(event.target.value)} />
-            <button className="btn-primary" type="submit" disabled={siteMutation.isPending}>Link clinic</button>
+            <div className="relative">
+              <input
+                className="input"
+                placeholder="Search clinics by name"
+                aria-label="Search clinics by name"
+                value={clinic ? clinic.name : clinicQuery}
+                onChange={(event) => {
+                  setClinic(null);
+                  setClinicQuery(event.target.value);
+                }}
+              />
+              {!clinic && (clinicMatches.data?.length ?? 0) > 0 ? (
+                <ul className="absolute z-10 mt-1 w-full rounded border bg-white text-sm shadow">
+                  {(clinicMatches.data ?? []).map((option) => (
+                    <li key={option.id}>
+                      <button
+                        type="button"
+                        className="w-full px-3 py-2 text-left hover:bg-gray-50"
+                        onClick={() => setClinic(option)}
+                      >
+                        {option.name}
+                        {option.city ? <span className="text-anixi-muted"> · {option.city}</span> : null}
+                      </button>
+                    </li>
+                  ))}
+                </ul>
+              ) : null}
+              {!clinic && clinicQuery.trim().length >= 2 && clinicMatches.data?.length === 0 ? (
+                <p className="mt-1 text-xs text-anixi-muted">No clinic with that name is on Anixi yet.</p>
+              ) : null}
+            </div>
+            <input
+              className="input"
+              placeholder="Site name"
+              aria-label="Site name"
+              value={siteName}
+              onChange={(event) => setSiteName(event.target.value)}
+            />
+            <button className="btn-primary" type="submit" disabled={!clinic || !siteName.trim() || siteMutation.isPending}>
+              Ask clinic to link
+            </button>
           </form>
           <ul className="mb-3 text-sm">
             {(sites.data ?? []).map((site) => (
-              <li key={site.id}>{site.name}</li>
+              <li key={site.id} className="border-b py-2">
+                {site.name} · {site.practiceName}
+                <span className="text-anixi-muted"> · {LINK_LABELS[site.linkStatus] ?? site.linkStatus}</span>
+              </li>
             ))}
           </ul>
           <input
@@ -188,17 +278,34 @@ export function OccupationalPage() {
       )}
 
       {canSeeRegister ? (
-      <section>
-        <h2 className="mb-2 text-lg font-semibold">Incidents</h2>
-        <p className="mb-2 text-sm text-anixi-muted">Site and date only. Clinical notes stay at the clinic. Filing with a regulator is done by a person from the clinic report.</p>
-        <ul className="text-sm">
-          {(incidents.data?.items ?? []).map((row) => (
-            <li key={row.id} className="border-b py-2">
-              {row.displayName || row.employeeRef} · {row.kind} · {row.occurredOn} · {row.site}
-            </li>
-          ))}
-        </ul>
-      </section>
+        <section>
+          <h2 className="mb-2 text-lg font-semibold">Incidents and workplace cases</h2>
+          <p className="mb-3 text-sm text-anixi-muted">
+            Totals only. Names, dates and clinical notes stay with the clinic. Filing with a regulator is done by a
+            person from the clinic report.
+          </p>
+          {incidents.data ? (
+            <CountTiles
+              summary={incidents.data}
+              tiles={[
+                ['injury', 'Injuries on duty, last 12 months'],
+                ['disease', 'Occupational disease, last 12 months'],
+              ]}
+            />
+          ) : null}
+          {cases.data ? (
+            <CountTiles
+              summary={cases.data}
+              tiles={[
+                ['restrictedDuty', 'Open restricted duty'],
+                ['returnToWork', 'Open return to work'],
+              ]}
+            />
+          ) : null}
+          {incidents.data?.suppressed || cases.data?.suppressed ? (
+            <p className="text-sm text-anixi-muted">Small groups are hidden.</p>
+          ) : null}
+        </section>
       ) : null}
     </div>
   );

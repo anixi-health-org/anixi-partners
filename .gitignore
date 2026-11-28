@@ -11,3 +11,6 @@ coverage/
 .DS_Store
 .vite/
 .vercel
+
+# Graphify local knowledge graph
+graphify-out/

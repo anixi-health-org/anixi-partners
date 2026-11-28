@@ -39,7 +39,7 @@ export const ROLE_DESCRIPTIONS: Record<MemberRole, string> = {
   admin: 'Programmes, eligibility lists, team and audit log. Cannot change owners.',
   analyst: 'Overview, outcomes and report exports.',
   care_manager: 'Follows up members who chose to share with your care team.',
-  occupational: 'Fitness outcomes, restrictions, and incident lists. Not the clinical chart.',
+  occupational: 'Fitness outcomes, restrictions, and incident totals. Not the clinical chart.',
 };
 
 export const APPLICATION_STATUS_LABELS: Record<ApplicationStatus, string> = {

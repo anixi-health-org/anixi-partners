@@ -24,11 +24,23 @@ export interface FitnessSummary {
   minCohortSize?: number;
 }
 
+export type SiteLinkStatus = 'pending' | 'accepted' | 'declined';
+
 export interface OccupationalSite {
   id: string;
   practiceId: string;
+  practiceName: string;
   name: string;
   active: boolean;
+  linkStatus: SiteLinkStatus;
+  decidedAt: string | null;
+}
+
+export interface ClinicOption {
+  id: string;
+  name: string;
+  city: string;
+  orgType: string;
 }
 
 export interface EmployeeRow {
@@ -42,13 +54,12 @@ export interface EmployeeRow {
   retainUntil: string | null;
 }
 
-export interface IncidentRow {
-  id: string;
-  employeeRef: string;
-  displayName: string;
-  kind: string;
-  occurredOn: string;
-  site: string;
+/** Totals only. Buckets under the cohort floor come back as null. */
+export interface CountSummary {
+  counts: Record<string, number | null>;
+  suppressed: boolean;
+  minCohortSize: number;
+  sinceDate?: string;
 }
 
 const base = (orgId: string) => `/api/v1/occupational/organizations/${orgId}`;
@@ -82,6 +93,14 @@ export function importEmployees(orgId: string, file: File) {
   );
 }
 
-export function fetchIncidents(orgId: string, offset = 0) {
-  return apiGet<Page<IncidentRow>>(`${base(orgId)}/incidents/`, { limit: 50, offset });
+export function searchClinics(orgId: string, q: string) {
+  return apiGet<ClinicOption[]>(`${base(orgId)}/clinic-search/`, { q });
+}
+
+export function fetchIncidentSummary(orgId: string) {
+  return apiGet<CountSummary>(`${base(orgId)}/incidents/`);
+}
+
+export function fetchCaseSummary(orgId: string) {
+  return apiGet<CountSummary>(`${base(orgId)}/cases/`);
 }
