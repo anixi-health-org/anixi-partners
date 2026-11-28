@@ -1,4 +1,4 @@
-import { privacyNoticeUrl } from '../lib/privacy';
+import { privacyNoticeUrl, termsUrl } from '../lib/privacy';
 
 type PopiaFooterProps = {
   className?: string;
@@ -20,6 +20,17 @@ export function PopiaFooter({ className = '', variant = 'auth' }: PopiaFooterPro
         className="font-medium text-anixi-green hover:underline"
       >
         Privacy notice
+      </a>
+      <span className="mx-1.5" aria-hidden>
+        ·
+      </span>
+      <a
+        href={termsUrl()}
+        target="_blank"
+        rel="noopener noreferrer"
+        className="font-medium text-anixi-green hover:underline"
+      >
+        Terms of service
       </a>
       <span className="mx-1.5 hidden sm:inline" aria-hidden>
         ·
