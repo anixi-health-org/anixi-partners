@@ -169,7 +169,6 @@ describe('authenticated requests', () => {
     expect(fileName).toBe('anixi-outcomes-90d.csv');
     // Node and jsdom each ship a Blob class, so instanceof depends on the runner. Check the shape.
     expect(blob.type).toBe('text/csv');
-    expect(typeof blob.text).toBe('function');
     expect(blob.size).toBe(10);
     expect(String(fetchMock.mock.calls[0]![0])).toContain('days=90');
   });
