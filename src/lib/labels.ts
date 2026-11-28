@@ -31,6 +31,7 @@ export const ROLE_LABELS: Record<MemberRole, string> = {
   admin: 'Admin',
   analyst: 'Analyst',
   care_manager: 'Care manager',
+  occupational: 'Occupational health',
 };
 
 export const ROLE_DESCRIPTIONS: Record<MemberRole, string> = {
@@ -38,6 +39,7 @@ export const ROLE_DESCRIPTIONS: Record<MemberRole, string> = {
   admin: 'Programmes, eligibility lists, team and audit log. Cannot change owners.',
   analyst: 'Overview, outcomes and report exports.',
   care_manager: 'Follows up members who chose to share with your care team.',
+  occupational: 'Fitness outcomes, restrictions, and incident lists. Not the clinical chart.',
 };
 
 export const APPLICATION_STATUS_LABELS: Record<ApplicationStatus, string> = {
@@ -58,6 +60,7 @@ export const PROGRAMME_KIND_LABELS: Record<ProgrammeKind, string> = {
   wellness: 'Wellness',
   mental_wellbeing: 'Mental wellbeing',
   screening: 'Screening',
+  occupational_health: 'Occupational health',
 };
 
 export const ENROLMENT_MODE_LABELS: Record<EnrolmentMode, string> = {

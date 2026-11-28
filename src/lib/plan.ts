@@ -8,6 +8,7 @@ export const KIND_MIN_TIER: Record<ProgrammeKind, number> = {
   chronic_care: 2,
   screening: 2,
   mental_wellbeing: 3,
+  occupational_health: 4,
 };
 
 export const FEATURE_MIN_TIER: Record<PlanFeature, number> = {

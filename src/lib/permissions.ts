@@ -10,7 +10,8 @@ export type NavKey =
   | 'team'
   | 'reports'
   | 'audit'
-  | 'settings';
+  | 'settings'
+  | 'occupational';
 
 export interface NavItem {
   key: NavKey;
@@ -20,6 +21,7 @@ export interface NavItem {
   /** null: any active member may open it (the API only checks membership). */
   permission: PermissionKey | null;
   insurerOnly?: boolean;
+  employerOnly?: boolean;
 }
 
 export const NAV_ITEMS: readonly NavItem[] = [
@@ -28,6 +30,7 @@ export const NAV_ITEMS: readonly NavItem[] = [
   { key: 'screenings', label: 'Screening days', path: 'screenings', permission: 'viewOutcomes' },
   { key: 'eligibility', label: 'Eligibility', path: 'eligibility', permission: 'manageEligibility' },
   { key: 'outcomes', label: 'Outcomes', path: 'outcomes', permission: 'viewOutcomes' },
+  { key: 'occupational', label: 'Occupational health', path: 'occupational', permission: 'viewOutcomes', employerOnly: true },
   { key: 'care', label: 'Care management', path: 'care', permission: 'careManagement', insurerOnly: true },
   { key: 'team', label: 'Team', path: 'team', permission: null },
   { key: 'reports', label: 'Reports', path: 'reports', permission: 'exportReports' },
@@ -46,6 +49,7 @@ export function can(org: OrgAccess | null | undefined, permission: PermissionKey
 export function canOpen(org: OrgAccess | null | undefined, item: NavItem): boolean {
   if (!org) return false;
   if (item.insurerOnly && org.kind !== 'insurer') return false;
+  if (item.employerOnly && org.kind !== 'employer') return false;
   return can(org, item.permission);
 }
 
