@@ -1,14 +1,35 @@
 import { apiGet, apiRequest, clearTokens, getRefreshToken, setTokens } from './api';
 import type { AuthTokens, OrgKind, User } from './types';
 
-export async function login(email: string, password: string): Promise<User> {
-  const { data } = await apiRequest<{ user: User; tokens: AuthTokens }>('/api/v1/auth/login/', {
+/** The password step either signs in or asks for an authenticator code. */
+export type MfaChallenge = { mfaToken: string };
+
+export async function login(email: string, password: string): Promise<User | MfaChallenge> {
+  const { data } = await apiRequest<{ user: User; tokens: AuthTokens } | { mfaRequired: true; mfaToken: string }>(
+    '/api/v1/auth/login/',
+    {
+      method: 'POST',
+      auth: false,
+      body: { email: email.trim(), password },
+    },
+  );
+  if ('mfaRequired' in data) return { mfaToken: data.mfaToken };
+  setTokens(data.tokens);
+  return data.user;
+}
+
+export async function verifyMfa(mfaToken: string, code: string): Promise<User> {
+  const { data } = await apiRequest<{ user: User; tokens: AuthTokens }>('/api/v1/auth/mfa/verify/', {
     method: 'POST',
     auth: false,
-    body: { email: email.trim(), password },
+    body: { mfaToken, code: code.trim() },
   });
   setTokens(data.tokens);
   return data.user;
+}
+
+export function isMfaChallenge(value: User | MfaChallenge): value is MfaChallenge {
+  return 'mfaToken' in value;
 }
 
 export interface RegisterInput {

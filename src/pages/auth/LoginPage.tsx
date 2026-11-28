@@ -8,7 +8,7 @@ import { authInputClassName, authLabelClassName, authPrimaryButtonClassName } fr
 import { safeNext } from '../../lib/routing';
 
 export function LoginPage() {
-  const { status, signIn, signOutReason } = useAuth();
+  const { status, signIn, completeMfa, signOutReason } = useAuth();
   const navigate = useNavigate();
   const [params] = useSearchParams();
   const next = safeNext(params.get('next'));
@@ -17,6 +17,8 @@ export function LoginPage() {
   const [showPassword, setShowPassword] = useState(false);
   const [error, setError] = useState<unknown>(null);
   const [busy, setBusy] = useState(false);
+  const [mfaToken, setMfaToken] = useState<string | null>(null);
+  const [code, setCode] = useState('');
 
   if (status === 'signedIn' && !busy) return <Navigate to={next ?? '/'} replace />;
 
@@ -25,7 +27,16 @@ export function LoginPage() {
     setError(null);
     setBusy(true);
     try {
-      await signIn(email, password);
+      if (mfaToken) {
+        await completeMfa(mfaToken, code);
+      } else {
+        const result = await signIn(email, password);
+        if ('mfaToken' in result) {
+          setMfaToken(result.mfaToken);
+          setBusy(false);
+          return;
+        }
+      }
       navigate(next ?? '/', { replace: true });
     } catch (err) {
       setError(err);
@@ -47,6 +58,36 @@ export function LoginPage() {
           </div>
         ) : null}
         <form onSubmit={onSubmit} className="space-y-4" noValidate>
+          {mfaToken ? (
+            <div>
+              <label htmlFor="mfa-code" className={authLabelClassName}>
+                Code from your authenticator app
+              </label>
+              <input
+                id="mfa-code"
+                inputMode="numeric"
+                autoComplete="one-time-code"
+                required
+                autoFocus
+                className={authInputClassName}
+                placeholder="6-digit code or a recovery code"
+                value={code}
+                onChange={(e) => setCode(e.target.value)}
+              />
+              <button
+                type="button"
+                className="mt-2 text-sm text-anixi-green hover:underline"
+                onClick={() => {
+                  setMfaToken(null);
+                  setCode('');
+                  setError(null);
+                }}
+              >
+                Use a different account
+              </button>
+            </div>
+          ) : (
+            <>
           <div>
             <label htmlFor="email" className={authLabelClassName}>
               Work email
@@ -96,9 +137,11 @@ export function LoginPage() {
               </button>
             </div>
           </div>
+            </>
+          )}
           <FormError error={error} />
-          <button type="submit" className={authPrimaryButtonClassName} disabled={busy || !email || !password}>
-            {busy ? 'Signing in…' : 'Sign in'}
+          <button type="submit" className={authPrimaryButtonClassName} disabled={busy || (mfaToken ? !code.trim() : !email || !password)}>
+            {busy ? 'Signing in…' : mfaToken ? 'Verify code' : 'Sign in'}
           </button>
         </form>
         <div className="mt-6 border-t border-[#eef2ef] pt-5 text-center text-sm text-gray-600">
