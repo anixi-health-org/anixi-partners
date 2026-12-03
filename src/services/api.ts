@@ -145,13 +145,23 @@ export function resetApiStateForTests(): void {
 }
 
 /** null means the server rejected the refresh token. Network and 5xx failures throw instead. */
+function csrfToken(): string {
+  if (typeof document === 'undefined') return '';
+  const match = document.cookie.match(/(?:^|; )anixi_csrf=([^;]*)/);
+  return match ? decodeURIComponent(match[1]) : '';
+}
+
 async function requestNewAccessToken(refresh: string): Promise<string | null> {
+  const headers: Record<string, string> = { 'Content-Type': 'application/json', 'X-Client': CLIENT_ID };
+  const csrf = csrfToken();
+  if (csrf) headers['X-CSRF-Token'] = csrf;
   let res: Response;
   try {
     res = await fetch(`${apiBase()}/api/v1/auth/refresh/`, {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json', 'X-Client': CLIENT_ID },
-      body: JSON.stringify({ refresh }),
+      credentials: 'include',
+      headers,
+      body: JSON.stringify(refresh ? { refresh } : {}),
     });
   } catch {
     throw new ApiError(NETWORK_MESSAGE, 0);
@@ -172,8 +182,8 @@ async function requestNewAccessToken(refresh: string): Promise<string | null> {
 export function refreshSession(): Promise<string | null> {
   if (!refreshInFlight) {
     const refresh = getRefreshToken();
-    if (!refresh) return Promise.resolve(null);
-    refreshInFlight = requestNewAccessToken(refresh).finally(() => {
+    if (!refresh && !csrfToken()) return Promise.resolve(null);
+    refreshInFlight = requestNewAccessToken(refresh || '').finally(() => {
       refreshInFlight = null;
     });
   }
