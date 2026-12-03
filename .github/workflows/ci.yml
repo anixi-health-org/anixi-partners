@@ -38,3 +38,7 @@ jobs:
 
       - name: Build
         run: npx vite build
+
+      - name: npm audit
+        continue-on-error: true
+        run: npm audit --omit=dev --audit-level=high
