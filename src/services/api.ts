@@ -148,7 +148,8 @@ export function resetApiStateForTests(): void {
 function csrfToken(): string {
   if (typeof document === 'undefined') return '';
   const match = document.cookie.match(/(?:^|; )anixi_csrf=([^;]*)/);
-  return match ? decodeURIComponent(match[1]) : '';
+  const value = match?.[1];
+  return value ? decodeURIComponent(value) : '';
 }
 
 async function requestNewAccessToken(refresh: string): Promise<string | null> {
