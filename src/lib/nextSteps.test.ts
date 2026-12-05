@@ -11,6 +11,8 @@ const owner: Permissions = {
   manageOrganization: true,
   careManagement: true,
   viewAudit: true,
+  viewFitness: true,
+  manageOccupational: true,
 };
 
 describe('nextSteps', () => {

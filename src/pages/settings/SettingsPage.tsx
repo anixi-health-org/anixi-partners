@@ -11,6 +11,7 @@ import { planLabel } from '../../lib/plan';
 import { formatNumber } from '../../lib/suppression';
 import { formatDate } from '../../lib/format';
 import type { Organization } from '../../services/types';
+import { TwoStepCard } from './TwoStepCard';
 
 export function SettingsPage() {
   const org = useOrg();
@@ -25,6 +26,7 @@ export function SettingsPage() {
         <div className="space-y-6">
           <PlanCard org={org} />
           <Agreement org={org} />
+          <TwoStepCard />
         </div>
       </div>
     </div>

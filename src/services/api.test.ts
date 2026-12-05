@@ -167,7 +167,8 @@ describe('authenticated requests', () => {
     );
     const { blob, fileName } = await apiDownload('/api/v1/sponsors/o/reports/outcomes.csv', { days: 90 });
     expect(fileName).toBe('anixi-outcomes-90d.csv');
-    expect(blob).toBeInstanceOf(Blob);
+    // Node and jsdom each ship a Blob class, so instanceof depends on the runner. Check the shape.
+    expect(blob.type).toBe('text/csv');
     expect(blob.size).toBe(10);
     expect(String(fetchMock.mock.calls[0]![0])).toContain('days=90');
   });

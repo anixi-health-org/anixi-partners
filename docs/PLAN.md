@@ -157,7 +157,19 @@ the API enforces it regardless.
   eligibility rows deleted 90 days after the partner removes them.
 - Data stays in `af-south-1`. Exports carry the no-underwriting notice.
 
-## 8. Status (25 October 2026)
+## 8. Ayah on the partner portal
+
+Ayah must not appear on care, occupational or eligibility pages. Occupational records and FHIR stay closed to Ayah.
+
+If Ayah ever writes a programme narrative, Django checks it first (`apps/sponsors/services/narrative.py`, `POST .../outcomes/narrative-check/`):
+
+1. Every number in the text must appear as a **non-suppressed** cell in the outcomes payload.
+2. No figure may come from a group under the minimum cohort size (those cells are already `suppressed: true`).
+3. There is no arithmetic across cells: sums, differences and invented rates are refused.
+
+Partners still only see de-identified totals. Employers never see diagnoses, notes, prescriptions or chronic-programme membership.
+
+## 9. Status (25 October 2026)
 
 Phase 1 is built on local branches, not yet pushed:
 

@@ -2,11 +2,11 @@
 
 export type OrgKind = 'insurer' | 'employer';
 export type OrgStatus = 'active' | 'suspended' | 'offboarded';
-export type MemberRole = 'owner' | 'admin' | 'analyst' | 'care_manager';
+export type MemberRole = 'owner' | 'admin' | 'analyst' | 'care_manager' | 'occupational';
 export type MemberStatus = 'invited' | 'active' | 'removed';
 export type ApplicationStatus = 'pending' | 'approved' | 'rejected';
 export type ProgrammeStatus = 'draft' | 'pending_activation' | 'active' | 'closed';
-export type ProgrammeKind = 'chronic_care' | 'wellness' | 'mental_wellbeing' | 'screening';
+export type ProgrammeKind = 'chronic_care' | 'wellness' | 'mental_wellbeing' | 'screening' | 'occupational_health';
 export type EnrolmentMode = 'code' | 'eligibility' | 'both';
 
 export const PERMISSION_KEYS = [
@@ -18,6 +18,8 @@ export const PERMISSION_KEYS = [
   'manageOrganization',
   'careManagement',
   'viewAudit',
+  'viewFitness',
+  'manageOccupational',
 ] as const;
 export type PermissionKey = (typeof PERMISSION_KEYS)[number];
 export type Permissions = Record<PermissionKey, boolean>;

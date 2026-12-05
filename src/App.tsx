@@ -27,6 +27,7 @@ import { ReportsPage } from './pages/reports/ReportsPage';
 import { AuditPage } from './pages/audit/AuditPage';
 import { SettingsPage } from './pages/settings/SettingsPage';
 import { NotFoundPage, OrgNotFoundPage } from './pages/NotFoundPage';
+import { OccupationalPage } from './pages/occupational/OccupationalPage';
 
 const queryClient = makeQueryClient();
 
@@ -64,6 +65,7 @@ const router = createBrowserRouter([
           { path: 'screenings', element: <RequirePermission page="screenings"><ScreeningsPage /></RequirePermission> },
           { path: 'eligibility', element: <RequirePermission page="eligibility"><EligibilityPage /></RequirePermission> },
           { path: 'outcomes', element: <RequirePermission page="outcomes"><OutcomesPage /></RequirePermission> },
+          { path: 'occupational', element: <RequirePermission page="occupational"><OccupationalPage /></RequirePermission> },
           { path: 'care', element: <RequirePermission page="care"><CareListPage /></RequirePermission> },
           { path: 'care/:enrolmentId', element: <RequirePermission page="care"><CareMemberPage /></RequirePermission> },
           { path: 'team', element: <TeamPage /> },
