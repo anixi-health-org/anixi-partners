@@ -1,0 +1,3 @@
+# Secret scanning for CI.
+[extend]
+useDefault = true
