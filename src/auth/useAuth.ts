@@ -1,5 +1,5 @@
 import { createContext, useContext } from 'react';
-import type { RegisterInput } from '../services/auth';
+import type { MfaChallenge, RegisterInput } from '../services/auth';
 import type { User } from '../services/types';
 
 export type AuthStatus = 'loading' | 'signedIn' | 'signedOut';
@@ -10,7 +10,8 @@ export interface AuthValue {
   status: AuthStatus;
   user: User | null;
   signOutReason: SignOutReason;
-  signIn: (email: string, password: string) => Promise<User>;
+  signIn: (email: string, password: string) => Promise<User | MfaChallenge>;
+  completeMfa: (mfaToken: string, code: string) => Promise<User>;
   signUp: (input: RegisterInput) => Promise<User>;
   signOut: () => Promise<void>;
 }

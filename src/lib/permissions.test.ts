@@ -11,6 +11,8 @@ const none: Permissions = {
   manageOrganization: false,
   careManagement: false,
   viewAudit: false,
+  viewFitness: false,
+  manageOccupational: false,
 };
 
 const org = (kind: OrgKind, perms: Partial<Permissions>) => ({ kind, myPermissions: { ...none, ...perms } });
@@ -26,6 +28,11 @@ describe('navFor', () => {
 
   it('never shows care management to corporate partners, even with the flag', () => {
     expect(keys('employer', { viewOutcomes: true, careManagement: true })).not.toContain('care');
+  });
+
+  it('shows occupational health counts to a corporate analyst, not to an insurer', () => {
+    expect(keys('employer', { viewOutcomes: true })).toContain('occupational');
+    expect(keys('insurer', { viewOutcomes: true })).not.toContain('occupational');
   });
 
   it('shows an analyst outcomes and reports but not eligibility or audit', () => {
