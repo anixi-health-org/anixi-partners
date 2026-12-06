@@ -35,7 +35,7 @@ export function sectionNotInPlan(report: Pick<OutcomesReport, 'notInPlan'>, sect
 
 export const METRICS: Record<OutcomeSection, MetricDefinition[]> = {
   enrolment: [
-    { key: 'active', label: 'Active Warriors', format: 'count' },
+    { key: 'active', label: 'Active Patients', format: 'count' },
     { key: 'joinedInPeriod', label: 'Joined in this period', format: 'count' },
     { key: 'withdrawnInPeriod', label: 'Left in this period', format: 'count' },
     { key: 'careManagementConsent', label: 'Sharing with your care team', format: 'count' },

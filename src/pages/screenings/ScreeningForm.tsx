@@ -77,7 +77,7 @@ export function ScreeningForm({
                 </option>
               ))}
             </select>
-            <p className="help">Every Warrior in this programme is invited when you publish.</p>
+            <p className="help">Every Patient in this programme is invited when you publish.</p>
           </div>
         ) : null}
         <div>
@@ -225,7 +225,7 @@ function ClinicPicker({
   return (
     <fieldset>
       <legend className="label">Clinic that records results</legend>
-      <p className="help">Needed before you publish. The clinic sees only the Warriors who accept the invitation.</p>
+      <p className="help">Needed before you publish. The clinic sees only the Patients who accept the invitation.</p>
       {practiceId && (!picking || locked) ? (
         <div className="mt-2 flex flex-wrap items-center gap-2 rounded-xl border border-anixi-line bg-white px-3 py-2 text-sm">
           <span className="min-w-0 flex-1 break-words text-anixi-ink">{practiceName || 'Chosen clinic'}</span>

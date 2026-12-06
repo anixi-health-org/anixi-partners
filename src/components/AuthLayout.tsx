@@ -15,7 +15,7 @@ const PARTNER_HERO_SLIDES: AuthHeroSlide[] = [
   {
     heading: 'Sponsor chronic care with confidence',
     description:
-      'Medical schemes and employers run programmes on Anixi while Warriors keep control of what is shared.',
+      'Medical schemes and employers run programmes on Anixi while Patients keep control of what is shared.',
     caption: 'Insurance & corporate partners',
     image: '/hero-care.png',
   },
@@ -29,7 +29,7 @@ const PARTNER_HERO_SLIDES: AuthHeroSlide[] = [
   {
     heading: 'Built for POPIA in South Africa',
     description:
-      'Clinical data stays in-country. Insurer care management only with each Warrior’s separate opt-in.',
+      'Clinical data stays in-country. Insurer care management only with each Patient’s separate opt-in.',
     caption: 'Secure & compliant',
     image: '/hero-connect.png',
   },
@@ -37,18 +37,51 @@ const PARTNER_HERO_SLIDES: AuthHeroSlide[] = [
 
 const HERO_STATS = [
   { value: 'ZA', label: 'Data hosted in South Africa' },
-  { value: 'Opt-in', label: 'Warrior consent for sharing' },
+  { value: 'Opt-in', label: 'Patient consent for sharing' },
   { value: 'POPIA', label: 'Privacy-first by design' },
 ];
 
+function heroWebp(pngPath: string): string {
+  return pngPath.replace(/\.png$/i, '.webp');
+}
+
 function AuthHero({ slides = PARTNER_HERO_SLIDES }: { slides?: AuthHeroSlide[] }) {
   const [active, setActive] = useState(0);
+  const [warmSlides, setWarmSlides] = useState(() => new Set<number>([0]));
 
   useEffect(() => {
     setActive(0);
+    setWarmSlides(new Set([0]));
   }, [slides]);
 
   const activeIndex = active < slides.length ? active : 0;
+
+  useEffect(() => {
+    const href = heroWebp(slides[0]?.image ?? PARTNER_HERO_SLIDES[0].image);
+    const link = document.createElement('link');
+    link.rel = 'preload';
+    link.as = 'image';
+    link.href = href;
+    link.type = 'image/webp';
+    document.head.appendChild(link);
+    return () => link.remove();
+  }, [slides]);
+
+  useEffect(() => {
+    const warmTimer = window.setTimeout(() => {
+      setWarmSlides(new Set(slides.map((_, index) => index)));
+    }, 1200);
+    return () => window.clearTimeout(warmTimer);
+  }, [slides]);
+
+  useEffect(() => {
+    setWarmSlides((prev) => {
+      const next = new Set(prev);
+      next.add(activeIndex);
+      next.add((activeIndex + 1) % slides.length);
+      return next;
+    });
+  }, [activeIndex, slides.length]);
 
   useEffect(() => {
     const id = setInterval(() => {
@@ -59,16 +92,31 @@ function AuthHero({ slides = PARTNER_HERO_SLIDES }: { slides?: AuthHeroSlide[] }
 
   return (
     <div className="relative hidden h-full min-h-0 overflow-hidden bg-[#0d1310] lg:flex lg:flex-col lg:p-7 xl:p-9">
-      {slides.map((slide, index) => (
-        <div
-          key={slide.image}
-          aria-hidden
-          className={`absolute inset-0 bg-cover bg-center transition-opacity duration-[1200ms] ease-out ${
-            index === activeIndex ? 'scale-100 opacity-100' : 'scale-105 opacity-0'
-          }`}
-          style={{ backgroundImage: `url(${slide.image})`, transitionProperty: 'opacity, transform' }}
-        />
-      ))}
+      {slides.map((slide, index) => {
+        if (!warmSlides.has(index)) return null;
+        const webp = heroWebp(slide.image);
+        return (
+          <picture
+            key={slide.image}
+            className={`absolute inset-0 transition-opacity duration-[1200ms] ease-out ${
+              index === activeIndex ? 'scale-100 opacity-100' : 'scale-105 opacity-0'
+            }`}
+            style={{ transitionProperty: 'opacity, transform' }}
+          >
+            <source srcSet={webp} type="image/webp" />
+            <img
+              src={slide.image}
+              alt=""
+              width={1024}
+              height={1536}
+              decoding="async"
+              loading={index === 0 ? 'eager' : 'lazy'}
+              fetchPriority={index === 0 ? 'high' : 'low'}
+              className="h-full w-full object-cover object-center"
+            />
+          </picture>
+        );
+      })}
 
       <div
         aria-hidden
@@ -93,9 +141,6 @@ function AuthHero({ slides = PARTNER_HERO_SLIDES }: { slides?: AuthHeroSlide[] }
             <h2 className="max-w-xl text-3xl font-semibold leading-[1.08] tracking-tight text-white [text-shadow:0_2px_18px_rgba(0,0,0,0.55)] xl:text-[2.35rem]">
               {slide.heading}
             </h2>
-            <p className="mt-3 max-w-lg text-sm leading-relaxed text-white/90 [text-shadow:0_1px_10px_rgba(0,0,0,0.5)] xl:text-base">
-              {slide.description}
-            </p>
           </div>
         ))}
       </div>
@@ -208,15 +253,6 @@ export function AuthLayout({
             >
               {title}
             </h1>
-            {subtitle ? (
-              <p
-                className={`max-w-md font-sans leading-relaxed text-gray-600 ${
-                  compact ? 'mt-1.5 text-sm' : 'mt-2 text-sm'
-                }`}
-              >
-                {subtitle}
-              </p>
-            ) : null}
           </div>
           {children}
           <PopiaFooter />

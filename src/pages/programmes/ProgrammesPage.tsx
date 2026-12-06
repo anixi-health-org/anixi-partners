@@ -26,7 +26,7 @@ export function ProgrammesPage() {
     <div>
       <PageHeader
         title="Programmes"
-        description="What you sponsor, who it is for and how Warriors join. Anixi activates a programme once your contract covers it."
+        description="What you sponsor, who it is for and how Patients join. Anixi activates a programme once your contract covers it."
         actions={newButton}
       />
       {programmes.isPending ? <LoadingBlock /> : null}

@@ -127,8 +127,8 @@ export function ScreeningDays({
             : !included
               ? 'Screening days come with a plan upgrade.'
               : openProgrammes.length
-                ? 'Plan a day at your workplace: choose the tests and the clinic that records results, then publish to invite Warriors.'
-                : 'Create a programme first. Warriors in it are invited when you publish a screening day.'}
+                ? 'Plan a day at your workplace: choose the tests and the clinic that records results, then publish to invite Patients.'
+                : 'Create a programme first. Patients in it are invited when you publish a screening day.'}
         </EmptyState>
       ) : null}
       {events.data && events.data.length > 0 ? (
@@ -238,7 +238,7 @@ function ScreeningCard({
                 Send invitations?
               </p>
               <p className="mt-1">
-                Every Warrior in {programmeName ?? 'this programme'} is invited in the Anixi app, and Warriors who join the
+                Every Patient in {programmeName ?? 'this programme'} is invited in the Anixi app, and Patients who join the
                 programme later are invited too. Invitations cannot be taken back. Once sent, the tests and clinic are
                 locked. You will only ever see totals, never who accepted or attended.
               </p>

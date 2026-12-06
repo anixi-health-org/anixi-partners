@@ -84,9 +84,9 @@ export function ProgrammeDetailPage() {
             <Item label="Type" value={PROGRAMME_KIND_LABELS[p.kind]} />
             <Item label="Description" value={p.description ?? 'No description yet.'} />
             <Item label="Conditions" value={p.conditions.length ? p.conditions.map(conditionLabel).join(', ') : 'Not set'} />
-            <Item label="How Warriors join" value={ENROLMENT_MODE_LABELS[p.enrolmentMode]} />
+            <Item label="How Patients join" value={ENROLMENT_MODE_LABELS[p.enrolmentMode]} />
             {org.kind === 'insurer' ? (
-              <Item label="Care management" value={p.offersCareManagement ? 'Offered (Warriors choose)' : 'Not offered'} />
+              <Item label="Care management" value={p.offersCareManagement ? 'Offered (Patients choose)' : 'Not offered'} />
             ) : null}
             <Item label="Dates" value={`${formatDate(p.startsOn, 'No start date')} to ${formatDate(p.endsOn, 'no end date')}`} />
             {p.activatedAt ? <Item label="Activated" value={formatDate(p.activatedAt)} /> : null}
@@ -116,7 +116,7 @@ export function ProgrammeDetailPage() {
             Screening days
           </h2>
           <p className="mb-3 mt-1 text-sm text-anixi-muted">
-            Health screening with a clinic for Warriors in this programme. You see totals only, never who took part.
+            Health screening with a clinic for Patients in this programme. You see totals only, never who took part.
           </p>
           <div className="space-y-4">
             <NoUnderwritingNotice />
@@ -151,13 +151,13 @@ function StatusExplainer({ programme, canManage }: { programme: Programme; canMa
       return (
         <Banner tone="warning" title="Waiting for Anixi">
           Anixi is checking that your contract covers this programme. Once it is active you get a join code and
-          Warriors on your eligibility list see it in the app.
+          Patients on your eligibility list see it in the app.
         </Banner>
       );
     case 'active':
       return (
         <Banner tone="success" title="Active">
-          Warriors can join now. Terms are locked because Warriors agreed to them: only the description and end date can
+          Patients can join now. Terms are locked because Patients agreed to them: only the description and end date can
           change.
           {programme.enrolmentMode === 'eligibility'
             ? ' This programme is for people on your eligibility list only, so it has no join code.'

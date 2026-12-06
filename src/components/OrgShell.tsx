@@ -127,6 +127,23 @@ function Sidebar({ org, orgs, onNavigate }: { org: Organization; orgs: Organizat
   const navigate = useNavigate();
   const { user } = useAuth();
   const items = navFor(org);
+  const [openMenus, setOpenMenus] = useState<Record<string, boolean>>({});
+  const pinned = items.filter((item) => item.key === 'overview');
+  const menus = [
+    {
+      id: 'care',
+      label: 'Programmes',
+      items: items.filter((item) =>
+        ['programmes', 'screenings', 'eligibility', 'outcomes', 'occupational', 'care'].includes(item.key),
+      ),
+    },
+    {
+      id: 'org',
+      label: 'Organisation',
+      items: items.filter((item) => ['team', 'reports', 'audit', 'settings'].includes(item.key)),
+    },
+  ].filter((menu) => menu.items.length > 0);
+
   return (
     <div className="flex min-h-0 flex-1 flex-col p-4">
       <div className="shrink-0">
@@ -167,7 +184,7 @@ function Sidebar({ org, orgs, onNavigate }: { org: Organization; orgs: Organizat
       </div>
       <nav aria-label="Organisation" className="mt-5 min-h-0 flex-1 overflow-y-auto overscroll-contain pr-0.5">
         <ul className="space-y-1">
-          {items.map((item) => (
+          {pinned.map((item) => (
             <li key={item.key}>
               <NavLink
                 to={item.path ? `/o/${org.id}/${item.path}` : `/o/${org.id}`}
@@ -186,6 +203,56 @@ function Sidebar({ org, orgs, onNavigate }: { org: Organization; orgs: Organizat
             </li>
           ))}
         </ul>
+        <div className="mt-3 space-y-1">
+          {menus.map((menu) => {
+            const open = Boolean(openMenus[menu.id]);
+            return (
+              <div key={menu.id}>
+                <button
+                  type="button"
+                  aria-expanded={open}
+                  onClick={() => setOpenMenus((prev) => ({ ...prev, [menu.id]: !prev[menu.id] }))}
+                  className="flex w-full items-center gap-2 rounded-[10px] px-3.5 py-2 text-left text-[10px] font-semibold uppercase tracking-wider text-white/55 hover:bg-white/10 hover:text-white/80"
+                >
+                  <span className="min-w-0 flex-1">{menu.label}</span>
+                  <svg
+                    viewBox="0 0 20 20"
+                    className={`h-3.5 w-3.5 shrink-0 transition-transform ${open ? 'rotate-180' : ''}`}
+                    aria-hidden
+                    fill="currentColor"
+                  >
+                    <path
+                      fillRule="evenodd"
+                      d="M5.23 7.21a.75.75 0 0 1 1.06.02L10 11.17l3.71-3.94a.75.75 0 1 1 1.08 1.04l-4.25 4.5a.75.75 0 0 1-1.08 0l-4.25-4.5a.75.75 0 0 1 .02-1.06Z"
+                      clipRule="evenodd"
+                    />
+                  </svg>
+                </button>
+                {open ? (
+                  <ul className="mt-0.5 space-y-0.5 border-l border-white/15 ml-[1.15rem] pl-1.5">
+                    {menu.items.map((item) => (
+                      <li key={item.key}>
+                        <NavLink
+                          to={`/o/${org.id}/${item.path}`}
+                          onClick={onNavigate}
+                          className={({ isActive }) =>
+                            `block rounded-[10px] px-3 py-2 text-[14px] font-medium transition ${
+                              isActive
+                                ? 'bg-white text-[#344256] shadow-sm'
+                                : 'text-white/90 hover:bg-white/15 hover:text-white'
+                            }`
+                          }
+                        >
+                          {item.label}
+                        </NavLink>
+                      </li>
+                    ))}
+                  </ul>
+                ) : null}
+              </div>
+            );
+          })}
+        </div>
       </nav>
       <div className="mt-4 shrink-0 border-t border-white/15 pt-4">
         <p className="truncate text-sm font-medium text-white">{user?.display_name || user?.email}</p>

@@ -101,7 +101,6 @@ export function SignupKindPage() {
                 </div>
                 <div className="min-w-0">
                   <span className="block text-[15px] font-semibold text-gray-900">{label}</span>
-                  <span className="mt-1 block text-sm leading-snug text-gray-500">{description}</span>
                 </div>
               </button>
             );

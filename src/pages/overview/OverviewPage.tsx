@@ -105,7 +105,7 @@ export function OverviewPage() {
             <h2 id="trend-heading" className="text-base font-semibold text-anixi-green">
               Enrolment over 6 months
             </h2>
-            <p className="mt-1 text-xs text-anixi-muted">Warriors active in a programme at the end of each month.</p>
+            <p className="mt-1 text-xs text-anixi-muted">Patients active in a programme at the end of each month.</p>
             <div className="mt-4">
               {overview.data.outcomes.notInPlan?.includes('trendReporting') ? (
                 <p className="text-sm text-anixi-muted">{upgradeHint(FEATURE_MIN_TIER.trendReporting)}</p>
@@ -115,7 +115,7 @@ export function OverviewPage() {
                 <p className="text-sm text-anixi-muted">
                   {overview.data.outcomes.cohortSuppressed && (overview.data.outcomes.enrolment.active?.value ?? null) !== 0
                     ? `${hiddenLabel(overview.data.outcomes.minCohortSize)}. ${suppressionExplainer(overview.data.outcomes.minCohortSize)}`
-                    : 'The trend appears once Warriors join one of your active programmes.'}
+                    : 'The trend appears once Patients join one of your active programmes.'}
                 </p>
               )}
             </div>
@@ -151,11 +151,11 @@ function HeadlineOutcomes({ report }: { report: OutcomesReport }) {
       </h2>
       {noneYet ? (
         <p className="rounded-xl border border-dashed border-anixi-line bg-white/70 p-4 text-sm text-anixi-muted">
-          No Warriors are active in your programmes yet. Outcomes appear once at least {k} people have joined.
+          No Patients are active in your programmes yet. Outcomes appear once at least {k} people have joined.
         </p>
       ) : (
         <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-5">
-          <MetricTile label="Active Warriors" cell={report.enrolment.active} format="count" minCohortSize={k} />
+          <MetricTile label="Active Patients" cell={report.enrolment.active} format="count" minCohortSize={k} />
           <MetricTile label="Engaged in last 30 days" cell={report.engagement?.engagedLast30Days} format="count" minCohortSize={k} />
           {report.notInPlan?.includes('clinicalOutcomes') ? null : (
             <>
@@ -191,7 +191,7 @@ function PreventionOutcomes({ report }: { report: OutcomesReport }) {
         <p className="text-sm text-anixi-muted">{upgradeHint(FEATURE_MIN_TIER.preventionReporting)}</p>
       ) : noneYet ? (
         <p className="rounded-xl border border-dashed border-anixi-line bg-white/70 p-4 text-sm text-anixi-muted">
-          No Warriors are active in your programmes yet.
+          No Patients are active in your programmes yet.
         </p>
       ) : block ? (
         <>

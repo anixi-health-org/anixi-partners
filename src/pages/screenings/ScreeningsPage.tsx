@@ -16,7 +16,7 @@ export function ScreeningsPage() {
     <div>
       <PageHeader
         title="Screening days"
-        description="Plan health screening at your workplace with a clinic. Warriors in the programme are invited in the app. You see totals only, never who took part."
+        description="Plan health screening at your workplace with a clinic. Patients in the programme are invited in the app. You see totals only, never who took part."
       />
       <div className="space-y-6">
         <NoUnderwritingNotice />

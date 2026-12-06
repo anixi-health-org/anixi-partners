@@ -57,7 +57,7 @@ export function planNotices(org: Pick<Organization, 'plan'>): PlanNotice[] {
       tone: 'warning',
       title: plan.isPilot ? 'Your pilot has ended' : 'Your contract is not running',
       body:
-        'Warriors cannot join and programmes and lists cannot change. Your reports stay available to export. ' +
+        'Patients cannot join and programmes and lists cannot change. Your reports stay available to export. ' +
         'Contact partners@anixihealth.com to continue.',
     });
   } else if (plan.daysLeft !== null && plan.daysLeft <= 30) {

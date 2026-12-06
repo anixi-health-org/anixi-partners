@@ -88,7 +88,7 @@ export function formToBenefits(form: ProgrammeFormState): Benefits {
 
 export function formToPayload(form: ProgrammeFormState, orgKind: OrgKind, status: Programme['status'] | null): ProgrammeInput {
   if (status === 'active') {
-    // Warriors agreed to these terms: only the wording and end date may change.
+    // Patients agreed to these terms: only the wording and end date may change.
     return { description: form.description.trim(), endsOn: form.endsOn || null };
   }
   return {

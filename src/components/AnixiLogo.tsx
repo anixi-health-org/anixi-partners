@@ -24,11 +24,18 @@ export function AnixiLogo({
 
   if (isAuth && !showWordmark) {
     const img = (
-      <img
-        src="/anixi.png"
-        alt="Anixi Health"
-        className="mx-auto mb-1.5 h-14 w-14 object-contain sm:h-16 sm:w-16"
-      />
+      <picture className="mx-auto mb-1.5 block h-14 w-14 sm:h-16 sm:w-16">
+        <source srcSet="/anixi-auth-mark.webp" type="image/webp" />
+        <img
+          src="/anixi-email-logo.png"
+          alt="Anixi Health"
+          width={144}
+          height={144}
+          decoding="async"
+          fetchPriority="high"
+          className="h-full w-full object-contain"
+        />
+      </picture>
     );
     return linkTo ? (
       <Link to={linkTo} onClick={onClick}>

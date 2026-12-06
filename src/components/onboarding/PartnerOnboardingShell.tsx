@@ -88,7 +88,6 @@ export function PartnerOnboardingShell({
                       <p className={`text-sm font-semibold ${isCurrent ? 'text-[#344256]' : 'text-[#65758b]'}`}>
                         {step.label}
                       </p>
-                      <p className="text-xs leading-snug text-[#94a3b8]">{step.description}</p>
                     </div>
                   </li>
                 );
@@ -126,7 +125,6 @@ export function PartnerOnboardingShell({
               <div>
                 <p className="text-xs font-semibold uppercase tracking-wide text-anixi-green">Partner application</p>
                 <h1 className="mt-1.5 text-2xl font-bold tracking-tight text-[#344256]">{title}</h1>
-                {subtitle ? <p className="mt-2 text-sm leading-relaxed text-[#65758b]">{subtitle}</p> : null}
               </div>
               {onBack ? (
                 <button

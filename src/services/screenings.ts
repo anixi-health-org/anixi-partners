@@ -22,7 +22,7 @@ export function updateScreening(orgId: string, eventId: string, input: Screening
   return apiPatch<ScreeningEvent>(`/api/v1/sponsors/${orgId}/screenings/${eventId}/`, input);
 }
 
-/** Invites every Warrior in the programme. Needs a clinic and a future start. */
+/** Invites every Patient in the programme. Needs a clinic and a future start. */
 export function publishScreening(orgId: string, eventId: string): Promise<ScreeningEvent> {
   return apiPost<ScreeningEvent>(`/api/v1/sponsors/${orgId}/screenings/${eventId}/publish/`);
 }

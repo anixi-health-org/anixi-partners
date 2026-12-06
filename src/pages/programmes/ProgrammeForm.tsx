@@ -46,7 +46,7 @@ export function ProgrammeForm({
     <form onSubmit={handleSubmit} className="space-y-6 pb-4">
       {locked ? (
         <Banner tone="info" title="This programme is live">
-          Warriors agreed to these terms when they joined, so only the description and end date can change here. To
+          Patients agreed to these terms when they joined, so only the description and end date can change here. To
           change what is covered, contact partners@anixihealth.com.
         </Banner>
       ) : null}
@@ -92,7 +92,7 @@ export function ProgrammeForm({
             onChange={(e) => update('description', e.target.value)}
           />
           <p id="description-help" className="help">
-            Warriors read this in the Anixi app before they join. Keep it short and plain.
+            Patients read this in the Anixi app before they join. Keep it short and plain.
           </p>
         </div>
         <fieldset disabled={locked}>
@@ -152,7 +152,7 @@ export function ProgrammeForm({
       <section className="card space-y-4">
         <h2 className="text-base font-semibold text-anixi-green">Joining and dates</h2>
         <fieldset disabled={locked}>
-          <legend className="label">How Warriors join</legend>
+          <legend className="label">How Patients join</legend>
           <div className="mt-1 grid gap-2">
             {Object.entries(ENROLMENT_MODE_LABELS).map(([value, label]) => (
               <label key={value} className="flex items-center gap-2 text-sm">
@@ -180,7 +180,7 @@ export function ProgrammeForm({
             <span>
               Offer care management
               <span className="block text-xs text-anixi-muted">
-                Warriors can choose to let your care managers see their name and warning signs so you can follow up. It
+                Patients can choose to let your care managers see their name and warning signs so you can follow up. It
                 is optional for them and they can switch it off at any time.
               </span>
             </span>

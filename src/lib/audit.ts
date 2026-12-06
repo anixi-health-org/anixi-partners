@@ -18,11 +18,11 @@ const TEAM_ACTIONS: Record<string, string> = {
   'sponsor.care_management.outreach': 'Logged outreach to a member',
 };
 
-/** Actions a Warrior takes in the app. Who did them is never shown: it would reveal who joined. */
+/** Actions a Patient takes in the app. Who did them is never shown: it would reveal who joined. */
 const WARRIOR_ACTIONS: Record<string, string> = {
-  'sponsor.enrolment.joined': 'A Warrior joined a programme',
-  'sponsor.enrolment.withdrawn': 'A Warrior left a programme',
-  'sponsor.enrolment.updated': 'A Warrior changed their sharing choice',
+  'sponsor.enrolment.joined': 'A Patient joined a programme',
+  'sponsor.enrolment.withdrawn': 'A Patient left a programme',
+  'sponsor.enrolment.updated': 'A Patient changed their sharing choice',
 };
 
 export function auditLabel(action: string): string {
@@ -39,12 +39,12 @@ export interface AuditActor {
 }
 
 /**
- * Shows the actor only for actions your team takes in the portal. Anything else (Warrior
+ * Shows the actor only for actions your team takes in the portal. Anything else (Patient
  * enrolments, new event types) hides the person by default, so a name never leaks by accident.
  */
 export function auditActor(entry: Pick<AuditEntry, 'action' | 'actorEmail' | 'actorName'>): AuditActor {
   if (entry.action in WARRIOR_ACTIONS || entry.action.startsWith('sponsor.enrolment.')) {
-    return { name: 'A Warrior (hidden for privacy)', email: null, hidden: true };
+    return { name: 'A Patient (hidden for privacy)', email: null, hidden: true };
   }
   if (!(entry.action in TEAM_ACTIONS)) {
     return { name: 'Hidden for privacy', email: null, hidden: true };

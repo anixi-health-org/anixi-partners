@@ -36,7 +36,7 @@ export function OutcomesPage() {
     <div>
       <PageHeader
         title="Outcomes"
-        description="De-identified totals for Warriors in your programmes. Small groups are hidden to protect privacy."
+        description="De-identified totals for Patients in your programmes. Small groups are hidden to protect privacy."
         actions={
           canExport ? (
             <button
@@ -76,11 +76,11 @@ function Report({ report, fetching }: { report: OutcomesReport; fetching: boolea
     <div className={`space-y-6 transition-opacity ${fetching ? 'opacity-60' : ''}`} aria-busy={fetching}>
       {report.programmes.length === 0 ? (
         <Banner tone="info" title="No programmes to report on yet">
-          Outcomes start once Anixi activates one of your programmes and Warriors join.
+          Outcomes start once Anixi activates one of your programmes and Patients join.
         </Banner>
       ) : null}
       {report.cohortSuppressed && !nobody ? (
-        <Banner tone="info" title={`Fewer than ${k} Warriors are active`}>
+        <Banner tone="info" title={`Fewer than ${k} Patients are active`}>
           {suppressionExplainer(k)} Health measures appear once at least {k} people are active.
         </Banner>
       ) : null}
@@ -116,7 +116,7 @@ function Report({ report, fetching }: { report: OutcomesReport; fetching: boolea
                 {feature && sectionNotInPlan(report, section)
                   ? upgradeHint(FEATURE_MIN_TIER[feature])
                   : nobody
-                    ? 'No Warriors are active in this selection yet.'
+                    ? 'No Patients are active in this selection yet.'
                     : `${hiddenLabel(k)}.`}
               </p>
             )}
@@ -135,7 +135,7 @@ function Report({ report, fetching }: { report: OutcomesReport; fetching: boolea
               {report.notInPlan?.includes('trendReporting')
                 ? upgradeHint(FEATURE_MIN_TIER.trendReporting)
                 : nobody
-                  ? 'No Warriors are active in this selection yet.'
+                  ? 'No Patients are active in this selection yet.'
                   : `${hiddenLabel(k)}.`}
             </p>
           )}

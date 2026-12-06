@@ -11,7 +11,7 @@ interface Point {
  * Six-month active enrolment as simple bars. Hidden months are drawn as an outlined
  * placeholder labelled "Hidden", never as zero.
  */
-export function TrendChart({ points, minCohortSize, title = 'Active Warriors by month' }: { points: Point[]; minCohortSize: number; title?: string }) {
+export function TrendChart({ points, minCohortSize, title = 'Active Patients by month' }: { points: Point[]; minCohortSize: number; title?: string }) {
   if (!points.length) return null;
   const width = 560;
   const height = 200;

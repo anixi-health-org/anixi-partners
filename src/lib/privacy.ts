@@ -11,7 +11,7 @@ export function privacyNoticeUrl(): string {
   return fromEnv(import.meta.env.VITE_PRIVACY_NOTICE_URL, DEFAULT_PRIVACY_NOTICE_URL);
 }
 
-/** Terms of service, shared with the Warrior app and the doctor portal. */
+/** Terms of service, shared with the Patient app and the doctor portal. */
 export function termsUrl(): string {
   return fromEnv(import.meta.env.VITE_TERMS_URL, DEFAULT_TERMS_URL);
 }

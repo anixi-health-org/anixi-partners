@@ -5,7 +5,7 @@ const BASE_HERO: AuthHeroSlide[] = [
   {
     heading: 'Sponsor chronic care with confidence',
     description:
-      'Medical schemes and employers run programmes on Anixi while Warriors keep control of what is shared.',
+      'Medical schemes and employers run programmes on Anixi while Patients keep control of what is shared.',
     caption: 'Insurance & corporate partners',
     image: '/hero-care.png',
   },
@@ -19,7 +19,7 @@ const BASE_HERO: AuthHeroSlide[] = [
   {
     heading: 'Built for POPIA in South Africa',
     description:
-      'Clinical data stays in-country. Insurer care management only with each Warrior’s separate opt-in.',
+      'Clinical data stays in-country. Insurer care management only with each Patient’s separate opt-in.',
     caption: 'Secure & compliant',
     image: '/hero-connect.png',
   },
@@ -54,7 +54,7 @@ const CONFIG: Record<OrgKind, PartnerJoinConfig> = {
         'Submit your organisation application',
         'Anixi reviews and records your DPA before go-live',
       ],
-      detail: 'You will see de-identified outcomes only unless Warriors opt in to insurer care management.',
+      detail: 'You will see de-identified outcomes only unless Patients opt in to insurer care management.',
     },
     nextSteps: [
       'Create your account with a work email',
@@ -78,7 +78,7 @@ const CONFIG: Record<OrgKind, PartnerJoinConfig> = {
         'Submit your employer application',
         'Anixi reviews and records your DPA before go-live',
       ],
-      detail: 'Corporate partners never see individual Warrior health information.',
+      detail: 'Corporate partners never see individual Patient health information.',
     },
     nextSteps: [
       'Create your account with a work email',

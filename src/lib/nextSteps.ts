@@ -42,7 +42,7 @@ export function nextSteps(input: {
     steps.push({
       key: 'eligibility',
       label: isInsurer ? 'Upload your member list' : 'Upload your employee list',
-      detail: 'Warriors on the list see your programme in the Anixi app.',
+      detail: 'Patients on the list see your programme in the Anixi app.',
       done: (overview?.eligibleOnLists ?? 0) > 0,
       path: 'eligibility',
     });

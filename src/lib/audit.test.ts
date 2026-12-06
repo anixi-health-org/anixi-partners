@@ -16,12 +16,12 @@ describe('audit log', () => {
     });
   });
 
-  it('never shows which Warrior joined or left', () => {
+  it('never shows which Patient joined or left', () => {
     const joined = auditActor({ action: 'sponsor.enrolment.joined', actorName: 'Sipho', actorEmail: 'sipho@x.test' });
     expect(joined.hidden).toBe(true);
     expect(joined.name).not.toContain('Sipho');
     expect(joined.email).toBeNull();
-    expect(auditLabel('sponsor.enrolment.withdrawn')).toBe('A Warrior left a programme');
+    expect(auditLabel('sponsor.enrolment.withdrawn')).toBe('A Patient left a programme');
   });
 
   it('hides the actor of unknown events by default', () => {
