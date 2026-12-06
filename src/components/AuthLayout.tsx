@@ -57,7 +57,9 @@ function AuthHero({ slides = PARTNER_HERO_SLIDES }: { slides?: AuthHeroSlide[] }
   const activeIndex = active < slides.length ? active : 0;
 
   useEffect(() => {
-    const href = heroWebp(slides[0]?.image ?? PARTNER_HERO_SLIDES[0].image);
+    const image = slides[0]?.image ?? PARTNER_HERO_SLIDES[0]?.image;
+    if (!image) return undefined;
+    const href = heroWebp(image);
     const link = document.createElement('link');
     link.rel = 'preload';
     link.as = 'image';
@@ -196,7 +198,6 @@ type MaxWidth = 'md' | 'lg' | 'xl' | '2xl';
 
 export function AuthLayout({
   title,
-  subtitle,
   children,
   wide = false,
   maxWidth,

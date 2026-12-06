@@ -75,7 +75,7 @@ export function SignupKindPage() {
         </div>
 
         <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2 sm:gap-3">
-          {KINDS.map(({ kind, label, description, Icon }) => {
+          {KINDS.map(({ kind, label, Icon }) => {
             const isSelected = selected === kind;
             return (
               <button

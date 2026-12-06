@@ -9,7 +9,6 @@ const contentWidth = 'max-w-2xl';
 export function PartnerOnboardingShell({
   currentStep,
   title,
-  subtitle,
   onBack,
   backLabel = 'Back',
   applicationComplete = false,
