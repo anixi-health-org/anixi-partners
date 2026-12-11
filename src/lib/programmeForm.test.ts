@@ -7,13 +7,18 @@ describe('programme form', () => {
     expect(payload.benefits).toEqual({});
   });
 
+  it('writes Plus without the old Premium flag', () => {
+    const payload = formToPayload({ ...emptyProgrammeForm(), name: 'Care', patientTier: 'plus' }, 'employer', null);
+    expect(payload.benefits).toEqual({ patientTier: 'plus' });
+  });
+
   it('sends whole numbers for yearly benefits', () => {
     const payload = formToPayload(
       { ...emptyProgrammeForm(), name: 'Care', teleconsultsPerYear: '4', ayahPremium: true },
       'insurer',
       'draft',
     );
-    expect(payload.benefits).toEqual({ ayahPremium: true, teleconsultsPerYear: 4 });
+    expect(payload.benefits).toEqual({ ayahPremium: true, patientTier: 'premium', teleconsultsPerYear: 4 });
   });
 
   it('only sends description and end date for an active programme', () => {

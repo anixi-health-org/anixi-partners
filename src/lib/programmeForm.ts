@@ -5,6 +5,7 @@ export interface ProgrammeFormState {
   kind: ProgrammeKind;
   description: string;
   conditions: string[];
+  patientTier: 'none' | 'plus' | 'premium';
   ayahPremium: boolean;
   pharmacyDelivery: boolean;
   teleconsultsPerYear: string;
@@ -25,6 +26,7 @@ export function emptyProgrammeForm(): ProgrammeFormState {
     kind: 'chronic_care',
     description: '',
     conditions: [],
+    patientTier: 'none',
     ayahPremium: false,
     pharmacyDelivery: false,
     teleconsultsPerYear: '',
@@ -47,7 +49,8 @@ export function programmeToForm(programme: Programme): ProgrammeFormState {
     kind: programme.kind,
     description: programme.description ?? '',
     conditions: [...programme.conditions],
-    ayahPremium: Boolean(b.ayahPremium),
+    patientTier: b.patientTier === 'plus' ? 'plus' : b.patientTier === 'premium' || b.ayahPremium ? 'premium' : 'none',
+    ayahPremium: Boolean(b.ayahPremium) || b.patientTier === 'premium',
     pharmacyDelivery: Boolean(b.pharmacyDelivery),
     teleconsultsPerYear: asText(b.teleconsultsPerYear),
     screeningsPerYear: asText(b.screeningsPerYear),
@@ -76,7 +79,11 @@ export function validateProgrammeForm(form: ProgrammeFormState): string | null {
 export function formToBenefits(form: ProgrammeFormState): Benefits {
   const benefits: Benefits = {};
   // Unticked boxes are left out, so an empty form really is "nothing covered yet".
-  if (form.ayahPremium) benefits.ayahPremium = true;
+  if (form.patientTier === 'plus') benefits.patientTier = 'plus';
+  if (form.patientTier === 'premium' || form.ayahPremium) {
+    benefits.patientTier = 'premium';
+    benefits.ayahPremium = true;
+  }
   if (form.pharmacyDelivery) benefits.pharmacyDelivery = true;
   for (const key of COUNT_BENEFITS) {
     const raw = form[key].trim();
@@ -106,7 +113,8 @@ export function formToPayload(form: ProgrammeFormState, orgKind: OrgKind, status
 
 export function benefitLines(benefits: Benefits): string[] {
   const lines: string[] = [];
-  if (benefits.ayahPremium) lines.push('Ayah Premium, the AI health companion');
+  if (benefits.patientTier === 'plus') lines.push('Ayah Plus, the AI health companion');
+  if (benefits.patientTier === 'premium' || benefits.ayahPremium) lines.push('Ayah Premium, the AI health companion');
   if (typeof benefits.teleconsultsPerYear === 'number') lines.push(`${benefits.teleconsultsPerYear} teleconsults a year`);
   if (benefits.pharmacyDelivery) lines.push('Pharmacy delivery');
   if (typeof benefits.screeningsPerYear === 'number') lines.push(`${benefits.screeningsPerYear} screenings a year`);

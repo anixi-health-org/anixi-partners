@@ -122,9 +122,17 @@ export function ProgrammeForm({
         <legend className="sr-only">What is covered</legend>
         <h2 className="text-base font-semibold text-anixi-green">What is covered</h2>
         <div className="grid gap-3 sm:grid-cols-2">
-          <label className="flex items-center gap-2 text-sm">
-            <input type="checkbox" className="accent-anixi-teal" checked={form.ayahPremium} onChange={(e) => update('ayahPremium', e.target.checked)} />
-            Ayah Premium (AI health companion)
+          <label className="flex flex-col gap-1 text-sm sm:col-span-2">
+            <span>Ayah for enrolled Warriors</span>
+            <select
+              className="rounded-lg border border-anixi-mist px-3 py-2"
+              value={form.patientTier}
+              onChange={(e) => update('patientTier', e.target.value as ProgrammeFormState['patientTier'])}
+            >
+              <option value="none">No Ayah plan</option>
+              <option value="plus">Plus</option>
+              <option value="premium">Premium</option>
+            </select>
           </label>
           <label className="flex items-center gap-2 text-sm">
             <input type="checkbox" className="accent-anixi-teal" checked={form.pharmacyDelivery} onChange={(e) => update('pharmacyDelivery', e.target.checked)} />

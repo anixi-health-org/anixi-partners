@@ -163,8 +163,11 @@ export interface InvitePreview {
   expiresAt: string;
 }
 
+export type PatientTier = 'none' | 'plus' | 'premium';
+
 export interface Benefits {
   ayahPremium?: boolean;
+  patientTier?: 'plus' | 'premium';
   teleconsultsPerYear?: number;
   pharmacyDelivery?: boolean;
   screeningsPerYear?: number;
